@@ -4,16 +4,7 @@
       <mat-card-title>Recibo Simples com Logo</mat-card-title>
     </mat-card-header>
     <mat-card-content>
-      <mat-tab-group [(selectedIndex)]="tabAtiva" animationDuration="200ms">
-        <!-- Tab Editar -->
-        <mat-tab>
-          <ng-template mat-tab-label>
-            <mat-icon>edit</mat-icon>
-            <span class="tab-label">Editar</span>
-          </ng-template>
-          
-          <div class="tab-content">
-            <form [formGroup]="form">
+      <form [formGroup]="form">
               <div class="form-row">
                 <mat-form-field appearance="outline">
                   <mat-label>Valor do Recibo</mat-label>
@@ -168,105 +159,24 @@
                 }
               </div>
             </form>
-          </div>
-        </mat-tab>
-
-        <!-- Tab Visualizar -->
-        <mat-tab>
-          <ng-template mat-tab-label>
-            <mat-icon>visibility</mat-icon>
-            <span class="tab-label">Visualizar</span>
-          </ng-template>
-          
-          <div class="tab-content">
-            <div class="recibo-preview">
-              <div class="recibo-print" [class.duas-vias]="form.value.duasVias">
-                @for (via of (form.value.duasVias ? [1, 2] : [1]); track via) {
-                  <div class="recibo-via">
-                    <div class="recibo-header">
-                      @if (logo) {
-                        <img [src]="logo" alt="Logo" class="recibo-logo">
-                      }
-                      <h1>RECIBO</h1>
-                    </div>
-
-                    <div class="recibo-valor">
-                      <span>Valor: {{ form.value.valor | currency:'BRL':'symbol':'1.2-2' }}</span>
-                    </div>
-
-                    <div class="recibo-body">
-                      <p>
-                        Recebi de <strong>{{ form.value.destinatarioNome }}</strong>
-                        @if (form.value.destinatarioCpfCnpj) {
-                          , CPF/CNPJ: {{ form.value.destinatarioCpfCnpj }}
-                        }
-                        , a importância de <strong>{{ form.value.valor | currency:'BRL':'symbol':'1.2-2' }}</strong>
-                        @if (form.value.referenteA) {
-                          , referente a: {{ form.value.referenteA }}
-                        }
-                        .
-                      </p>
-
-                      <p>
-                        Forma de Pagamento: <strong>{{ getFormaPagamentoLabel(form.value.formaPagamento) }}</strong>
-                      </p>
-
-                      @if (form.value.cidade || form.value.estado) {
-                        <p class="recibo-local-data">
-                          {{ form.value.cidade }}@if (form.value.cidade && form.value.estado) {, }{{ form.value.estado }}, {{ form.value.dataRecibo | date:'dd/MM/yyyy' }}
-                        </p>
-                      } @else {
-                        <p class="recibo-local-data">
-                          {{ form.value.dataRecibo | date:'dd de MMMM de yyyy' }}
-                        </p>
-                      }
-                    </div>
-
-                    <div class="recibo-assinatura">
-                      <div class="assinatura-linha"></div>
-                      <p>{{ form.value.emissorNome }}</p>
-                      @if (form.value.emissorCpfCnpj) {
-                        <p>CPF/CNPJ: {{ form.value.emissorCpfCnpj }}</p>
-                      }
-                      @if (form.value.emissorTelefone) {
-                        <p>Telefone: {{ form.value.emissorTelefone }}</p>
-                      }
-                    </div>
-
-                    @if (via === 1 && form.value.duasVias) {
-                      <div class="recibo-divisor">
-                        <span>✂ - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -</span>
-                      </div>
-                    }
-                  </div>
-                }
-              </div>
-
-              @if (imagensAnexas.length > 0) {
-                <div class="anexos-preview">
-                  <h3>Anexos</h3>
-                  <div class="anexos-grid">
-                    @for (img of imagensAnexas; track img) {
-                      <img [src]="img" alt="Anexo">
-                    }
-                  </div>
-                </div>
-              }
-            </div>
-          </div>
-        </mat-tab>
-      </mat-tab-group>
     </mat-card-content>
     <mat-card-actions align="end">
       <button mat-button (click)="voltar()">Cancelar</button>
-      <button mat-raised-button color="primary" (click)="imprimir()" [disabled]="form.invalid || tabAtiva === 0">
-        <mat-icon>print</mat-icon>
-        Imprimir
-      </button>
-      <button mat-raised-button color="accent" (click)="salvar()" [disabled]="tabAtiva === 1">
-        <mat-icon>save</mat-icon>
-        Salvar
-      </button>
+      @if (modoVisualizacao) {
+        <button mat-raised-button color="primary" (click)="downloadPdf()">
+          <mat-icon>download</mat-icon>
+          Download PDF
+        </button>
+      } @else {
+        <button mat-raised-button color="accent" (click)="salvarEGerarPdf()" [disabled]="form.invalid || gerandoPdf">
+          <mat-icon>save</mat-icon>
+          @if (gerandoPdf) {
+            <span>Salvando...</span>
+          } @else {
+            <span>Salvar</span>
+          }
+        </button>
+      }
     </mat-card-actions>
   </mat-card>
 </div>

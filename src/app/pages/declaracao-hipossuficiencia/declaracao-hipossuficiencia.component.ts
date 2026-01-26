@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -12,9 +12,10 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { MatTabsModule } from '@angular/material/tabs';
 
 import { StorageService } from '../../services/storage.service';
+import { PdfStorageService } from '../../services/pdf-storage.service';
+import { PdfGeneratorService, DeclaracaoHipossuficienciaData } from '../../services/pdf-generator.service';
 import { DeclaracaoHipossuficiencia, ESTADOS_CIVIS, TEXTO_DECLARACAO, ESTADOS_BRASIL } from '../../models';
 
 @Component({
@@ -34,7 +35,6 @@ import { DeclaracaoHipossuficiencia, ESTADOS_CIVIS, TEXTO_DECLARACAO, ESTADOS_BR
     MatIconModule,
     MatDividerModule,
     MatSnackBarModule,
-    MatTabsModule,
     DatePipe
   ],
   templateUrl: './declaracao-hipossuficiencia.component.html',
@@ -43,17 +43,20 @@ import { DeclaracaoHipossuficiencia, ESTADOS_CIVIS, TEXTO_DECLARACAO, ESTADOS_BR
 export class DeclaracaoHipossuficienciaComponent implements OnInit {
   private fb = inject(FormBuilder);
   private storageService = inject(StorageService);
+  private pdfStorageService = inject(PdfStorageService);
+  private pdfGeneratorService = inject(PdfGeneratorService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private snackBar = inject(MatSnackBar);
+  private cdr = inject(ChangeDetectorRef);
 
   form!: FormGroup;
   estadosCivis = ESTADOS_CIVIS;
   estados = ESTADOS_BRASIL;
   textoDeclaracao = TEXTO_DECLARACAO;
-  tabAtiva = 0;
   modoVisualizacao = false;
   editandoId: string | null = null;
+  gerandoPdf = false;
 
   ngOnInit(): void {
     this.initForm();
@@ -85,22 +88,75 @@ export class DeclaracaoHipossuficienciaComponent implements OnInit {
     const declaracao = this.storageService.buscarPorId(id) as DeclaracaoHipossuficiencia;
     if (declaracao && declaracao.tipo === 'declaracao-hipossuficiencia') {
       this.editandoId = id;
+      this.modoVisualizacao = true;
       this.form.patchValue({
         ...declaracao,
         data: new Date(declaracao.data)
       });
+      this.form.disable();
     }
   }
 
-  salvar(): void {
+  async salvarEGerarPdf(): Promise<void> {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      this.snackBar.open('Por favor, preencha todos os campos obrigatórios.', 'Fechar', { duration: 3000 });
       return;
     }
 
+    if (this.gerandoPdf) {
+      return;
+    }
+
+    this.gerandoPdf = true;
+    this.cdr.detectChanges();
+
+    try {
+      const formValue = this.form.value;
+
+      const dadosDeclaracao = {
+        tipo: 'declaracao-hipossuficiencia' as const,
+        nome: formValue.nome,
+        estadoCivil: formValue.estadoCivil,
+        profissao: formValue.profissao,
+        rg: formValue.rg,
+        cpf: formValue.cpf,
+        cep: formValue.cep,
+        endereco: formValue.endereco,
+        complemento: formValue.complemento || undefined,
+        bairro: formValue.bairro,
+        cidade: formValue.cidade,
+        estado: formValue.estado,
+        data: formValue.data.toISOString()
+      };
+
+      let documentoId: string;
+      if (this.editandoId) {
+        this.storageService.atualizarDeclaracaoHipossuficiencia(this.editandoId, dadosDeclaracao);
+        documentoId = this.editandoId;
+      } else {
+        const novaDeclaracao = this.storageService.salvarDeclaracaoHipossuficiencia(dadosDeclaracao);
+        documentoId = novaDeclaracao.id;
+      }
+
+      await this.gerarPdf(documentoId);
+
+      this.snackBar.open('Declaração salva e PDF gerado com sucesso!', 'Fechar', { duration: 3000 });
+      this.router.navigate(['/']);
+    } catch (error) {
+      console.error('Erro ao gerar PDF:', error);
+      this.snackBar.open('Declaração salva, mas ocorreu um erro ao gerar o PDF.', 'Fechar', { duration: 5000 });
+    } finally {
+      this.gerandoPdf = false;
+      this.cdr.detectChanges();
+    }
+  }
+
+  private async gerarPdf(documentoId: string): Promise<void> {
     const formValue = this.form.value;
-    const dadosDeclaracao = {
-      tipo: 'declaracao-hipossuficiencia' as const,
+    const nomeArquivo = `declaracao_hipossuficiencia_${documentoId}.pdf`;
+
+    const dadosPdf: DeclaracaoHipossuficienciaData = {
       nome: formValue.nome,
       estadoCivil: formValue.estadoCivil,
       profissao: formValue.profissao,
@@ -115,27 +171,40 @@ export class DeclaracaoHipossuficienciaComponent implements OnInit {
       data: formValue.data.toISOString()
     };
 
-    if (this.editandoId) {
-      this.storageService.atualizarDeclaracaoHipossuficiencia(this.editandoId, dadosDeclaracao);
-      this.snackBar.open('Declaração atualizada com sucesso!', 'Fechar', { duration: 3000 });
-    } else {
-      this.storageService.salvarDeclaracaoHipossuficiencia(dadosDeclaracao);
-      this.snackBar.open('Declaração salva com sucesso!', 'Fechar', { duration: 3000 });
+    const docDefinition = this.pdfGeneratorService.gerarDefinicaoDeclaracaoHipossuficiencia(dadosPdf);
+    const pdfBlob = await this.pdfGeneratorService.gerarPdfBlob(docDefinition);
+    await this.pdfStorageService.salvarPdf(documentoId, nomeArquivo, pdfBlob);
+  }
+
+  async downloadPdf(): Promise<void> {
+    if (!this.editandoId) {
+      this.snackBar.open('Nenhum PDF disponível para download.', 'Fechar', { duration: 3000 });
+      return;
     }
 
-    this.router.navigate(['/']);
-  }
+    try {
+      const pdfs = await this.pdfStorageService.buscarPorDocumentoId(this.editandoId);
 
-  imprimir(): void {
-    window.print();
-  }
+      if (!pdfs || pdfs.length === 0) {
+        this.snackBar.open('PDF não encontrado.', 'Fechar', { duration: 3000 });
+        return;
+      }
 
-  visualizar(): void {
-    this.modoVisualizacao = true;
-  }
+      const pdfData = pdfs[0];
+      const url = window.URL.createObjectURL(pdfData.blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = pdfData.nomeArquivo;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
 
-  voltarEdicao(): void {
-    this.modoVisualizacao = false;
+      this.snackBar.open('PDF baixado com sucesso!', 'Fechar', { duration: 2000 });
+    } catch (error) {
+      console.error('Erro ao baixar PDF:', error);
+      this.snackBar.open('Erro ao baixar o PDF.', 'Fechar', { duration: 3000 });
+    }
   }
 
   voltar(): void {

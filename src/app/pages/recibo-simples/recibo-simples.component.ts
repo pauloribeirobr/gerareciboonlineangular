@@ -14,9 +14,10 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
-import { MatTabsModule } from '@angular/material/tabs';
 
 import { StorageService } from '../../services/storage.service';
+import { PdfStorageService } from '../../services/pdf-storage.service';
+import { PdfGeneratorService, ReciboSimplesData } from '../../services/pdf-generator.service';
 import { ConfirmDialogComponent } from '../../components/confirm-dialog/confirm-dialog.component';
 import { ImageCropperDialogComponent, ImageCropperDialogResult } from '../../components/image-cropper-dialog/image-cropper-dialog.component';
 import { ReciboSimples, FORMAS_PAGAMENTO, ESTADOS_BRASIL, FormaPagamento } from '../../models';
@@ -40,7 +41,6 @@ import { ReciboSimples, FORMAS_PAGAMENTO, ESTADOS_BRASIL, FormaPagamento } from 
     MatDividerModule,
     MatSnackBarModule,
     MatDialogModule,
-    MatTabsModule,
     CurrencyPipe,
     DatePipe
   ],
@@ -50,6 +50,8 @@ import { ReciboSimples, FORMAS_PAGAMENTO, ESTADOS_BRASIL, FormaPagamento } from 
 export class ReciboSimplesComponent implements OnInit {
   private fb = inject(FormBuilder);
   private storageService = inject(StorageService);
+  private pdfStorageService = inject(PdfStorageService);
+  private pdfGeneratorService = inject(PdfGeneratorService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private snackBar = inject(MatSnackBar);
@@ -61,9 +63,9 @@ export class ReciboSimplesComponent implements OnInit {
   estados = ESTADOS_BRASIL;
   logo: string | null = null;
   imagensAnexas: string[] = [];
-  tabAtiva = 0;
   modoVisualizacao = false;
   editandoId: string | null = null;
+  gerandoPdf = false;
 
   ngOnInit(): void {
     this.initForm();
@@ -95,12 +97,14 @@ export class ReciboSimplesComponent implements OnInit {
     const recibo = this.storageService.buscarPorId(id) as ReciboSimples;
     if (recibo && recibo.tipo === 'recibo-simples') {
       this.editandoId = id;
+      this.modoVisualizacao = true;
       this.form.patchValue({
         ...recibo,
         dataRecibo: new Date(recibo.dataRecibo)
       });
       this.logo = recibo.logo || null;
       this.imagensAnexas = recibo.imagensAnexas || [];
+      this.form.disable();
     }
   }
 
@@ -238,15 +242,66 @@ export class ReciboSimplesComponent implements OnInit {
     });
   }
 
-  salvar(): void {
+  async salvarEGerarPdf(): Promise<void> {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      this.snackBar.open('Por favor, preencha todos os campos obrigatórios.', 'Fechar', { duration: 3000 });
       return;
     }
 
+    if (this.gerandoPdf) {
+      return;
+    }
+
+    this.gerandoPdf = true;
+    this.cdr.detectChanges();
+
+    try {
+      const formValue = this.form.value;
+      const dadosRecibo = {
+        tipo: 'recibo-simples' as const,
+        valor: formValue.valor,
+        dataRecibo: formValue.dataRecibo.toISOString(),
+        destinatarioNome: formValue.destinatarioNome,
+        destinatarioCpfCnpj: formValue.destinatarioCpfCnpj || undefined,
+        referenteA: formValue.referenteA || undefined,
+        cidade: formValue.cidade || undefined,
+        estado: formValue.estado || undefined,
+        emissorNome: formValue.emissorNome,
+        emissorCpfCnpj: formValue.emissorCpfCnpj || undefined,
+        emissorTelefone: formValue.emissorTelefone || undefined,
+        formaPagamento: formValue.formaPagamento,
+        duasVias: formValue.duasVias,
+        logo: this.logo || undefined,
+        imagensAnexas: this.imagensAnexas
+      };
+
+      let documentoId: string;
+      if (this.editandoId) {
+        this.storageService.atualizarReciboSimples(this.editandoId, dadosRecibo);
+        documentoId = this.editandoId;
+      } else {
+        const novoRecibo = this.storageService.salvarReciboSimples(dadosRecibo);
+        documentoId = novoRecibo.id;
+      }
+
+      await this.gerarPdf(documentoId);
+      this.snackBar.open('Recibo salvo e PDF gerado com sucesso!', 'Fechar', { duration: 3000 });
+      this.router.navigate(['/']);
+    } catch (error) {
+      console.error('Erro ao gerar PDF:', error);
+      this.snackBar.open('Recibo salvo, mas ocorreu um erro ao gerar o PDF.', 'Fechar', { duration: 5000 });
+    } finally {
+      this.gerandoPdf = false;
+      this.cdr.detectChanges();
+    }
+  }
+
+  private async gerarPdf(documentoId: string): Promise<void> {
     const formValue = this.form.value;
-    const dadosRecibo = {
-      tipo: 'recibo-simples' as const,
+    const nomeArquivo = `recibo_simples_${documentoId}.pdf`;
+
+    const dadosPdf: ReciboSimplesData = {
       valor: formValue.valor,
       dataRecibo: formValue.dataRecibo.toISOString(),
       destinatarioNome: formValue.destinatarioNome,
@@ -258,36 +313,50 @@ export class ReciboSimplesComponent implements OnInit {
       emissorCpfCnpj: formValue.emissorCpfCnpj || undefined,
       emissorTelefone: formValue.emissorTelefone || undefined,
       formaPagamento: formValue.formaPagamento,
+      formaPagamentoLabel: this.getFormaPagamentoLabel(formValue.formaPagamento),
       duasVias: formValue.duasVias,
       logo: this.logo || undefined,
-      imagensAnexas: this.imagensAnexas
+      imagensAnexas: this.imagensAnexas.length > 0 ? this.imagensAnexas : undefined
     };
 
-    if (this.editandoId) {
-      this.storageService.atualizarReciboSimples(this.editandoId, dadosRecibo);
-      this.snackBar.open('Recibo atualizado com sucesso!', 'Fechar', { duration: 3000 });
-    } else {
-      this.storageService.salvarReciboSimples(dadosRecibo);
-      this.snackBar.open('Recibo salvo com sucesso!', 'Fechar', { duration: 3000 });
-    }
-
-    this.router.navigate(['/']);
-  }
-
-  imprimir(): void {
-    window.print();
+    const docDefinition = this.pdfGeneratorService.gerarDefinicaoReciboSimples(dadosPdf);
+    const pdfBlob = await this.pdfGeneratorService.gerarPdfBlob(docDefinition);
+    await this.pdfStorageService.salvarPdf(documentoId, nomeArquivo, pdfBlob);
   }
 
   getFormaPagamentoLabel(value: FormaPagamento): string {
     return this.formasPagamento.find(f => f.value === value)?.label || value;
   }
 
-  visualizar(): void {
-    this.modoVisualizacao = true;
-  }
+  async downloadPdf(): Promise<void> {
+    if (!this.editandoId) {
+      this.snackBar.open('Nenhum PDF disponível para download.', 'Fechar', { duration: 3000 });
+      return;
+    }
 
-  voltarEdicao(): void {
-    this.modoVisualizacao = false;
+    try {
+      const pdfs = await this.pdfStorageService.buscarPorDocumentoId(this.editandoId);
+
+      if (!pdfs || pdfs.length === 0) {
+        this.snackBar.open('PDF não encontrado.', 'Fechar', { duration: 3000 });
+        return;
+      }
+
+      const pdfData = pdfs[0];
+      const url = window.URL.createObjectURL(pdfData.blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = pdfData.nomeArquivo;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+
+      this.snackBar.open('PDF baixado com sucesso!', 'Fechar', { duration: 2000 });
+    } catch (error) {
+      console.error('Erro ao baixar PDF:', error);
+      this.snackBar.open('Erro ao baixar o PDF.', 'Fechar', { duration: 3000 });
+    }
   }
 
   voltar(): void {

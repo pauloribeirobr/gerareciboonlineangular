@@ -72,8 +72,11 @@
               {{ getTipoLabel(doc.tipo) }} - {{ doc.dataCriacao | date:'dd/MM/yyyy HH:mm' }}
             </div>
             <div matListItemMeta>
-              <button mat-icon-button color="primary" (click)="abrirDocumento(doc)" title="Abrir">
-                <mat-icon>open_in_new</mat-icon>
+              <button mat-icon-button color="primary" (click)="abrirDocumento(doc)" title="Visualizar">
+                <mat-icon>visibility</mat-icon>
+              </button>
+              <button mat-icon-button color="accent" (click)="downloadPdfDocumento(doc)" title="Download PDF">
+                <mat-icon>download</mat-icon>
               </button>
               <button mat-icon-button color="warn" (click)="excluirDocumento(doc)" title="Excluir">
                 <mat-icon>delete</mat-icon>

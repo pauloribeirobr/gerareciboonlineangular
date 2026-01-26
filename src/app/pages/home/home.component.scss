@@ -104,6 +104,13 @@ mat-divider {
   h2 {
     margin-top: 0;
   }
+  
+  .empty-message {
+    text-align: center;
+    color: #666;
+    padding: 24px;
+    font-style: italic;
+  }
 }
 
 mat-list-item {
