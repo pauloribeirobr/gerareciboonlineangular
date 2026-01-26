@@ -1,0 +1,230 @@
+<div class="container">
+  <mat-card class="no-print">
+    <mat-card-header>
+      <mat-card-title>Declaração de Hipossuficiência</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <mat-tab-group [(selectedIndex)]="tabAtiva" animationDuration="200ms">
+        <!-- Tab Editar -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <mat-icon>edit</mat-icon>
+            <span class="tab-label">Editar</span>
+          </ng-template>
+          
+          <div class="tab-content">
+            <form [formGroup]="form">
+              <h3>Dados Pessoais</h3>
+              
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Nome Completo</mat-label>
+                <input matInput formControlName="nome">
+                @if (form.get('nome')?.hasError('required')) {
+                  <mat-error>Nome é obrigatório</mat-error>
+                }
+              </mat-form-field>
+
+              <div class="form-row">
+                <mat-form-field appearance="outline">
+                  <mat-label>Estado Civil</mat-label>
+                  <mat-select formControlName="estadoCivil">
+                    @for (ec of estadosCivis; track ec) {
+                      <mat-option [value]="ec">{{ ec }}</mat-option>
+                    }
+                  </mat-select>
+                  @if (form.get('estadoCivil')?.hasError('required')) {
+                    <mat-error>Estado civil é obrigatório</mat-error>
+                  }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Profissão</mat-label>
+                  <input matInput formControlName="profissao">
+                  @if (form.get('profissao')?.hasError('required')) {
+                    <mat-error>Profissão é obrigatória</mat-error>
+                  }
+                </mat-form-field>
+              </div>
+
+              <div class="form-row">
+                <mat-form-field appearance="outline">
+                  <mat-label>RG</mat-label>
+                  <input matInput formControlName="rg">
+                  @if (form.get('rg')?.hasError('required')) {
+                    <mat-error>RG é obrigatório</mat-error>
+                  }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>CPF</mat-label>
+                  <input matInput formControlName="cpf">
+                  @if (form.get('cpf')?.hasError('required')) {
+                    <mat-error>CPF é obrigatório</mat-error>
+                  }
+                </mat-form-field>
+              </div>
+
+              <mat-divider></mat-divider>
+
+              <h3>Endereço</h3>
+
+              <mat-form-field appearance="outline">
+                <mat-label>CEP</mat-label>
+                <input matInput formControlName="cep">
+                @if (form.get('cep')?.hasError('required')) {
+                  <mat-error>CEP é obrigatório</mat-error>
+                }
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Endereço</mat-label>
+                <input matInput formControlName="endereco">
+                @if (form.get('endereco')?.hasError('required')) {
+                  <mat-error>Endereço é obrigatório</mat-error>
+                }
+              </mat-form-field>
+
+              <div class="form-row">
+                <mat-form-field appearance="outline">
+                  <mat-label>Complemento</mat-label>
+                  <input matInput formControlName="complemento">
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Bairro</mat-label>
+                  <input matInput formControlName="bairro">
+                  @if (form.get('bairro')?.hasError('required')) {
+                    <mat-error>Bairro é obrigatório</mat-error>
+                  }
+                </mat-form-field>
+              </div>
+
+              <div class="form-row">
+                <mat-form-field appearance="outline">
+                  <mat-label>Cidade</mat-label>
+                  <input matInput formControlName="cidade">
+                  @if (form.get('cidade')?.hasError('required')) {
+                    <mat-error>Cidade é obrigatória</mat-error>
+                  }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Estado</mat-label>
+                  <mat-select formControlName="estado">
+                    @for (estado of estados; track estado) {
+                      <mat-option [value]="estado">{{ estado }}</mat-option>
+                    }
+                  </mat-select>
+                  @if (form.get('estado')?.hasError('required')) {
+                    <mat-error>Estado é obrigatório</mat-error>
+                  }
+                </mat-form-field>
+              </div>
+
+              <mat-divider></mat-divider>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Data</mat-label>
+                <input matInput [matDatepicker]="picker" formControlName="data">
+                <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+                <mat-datepicker #picker></mat-datepicker>
+                @if (form.get('data')?.hasError('required')) {
+                  <mat-error>Data é obrigatória</mat-error>
+                }
+              </mat-form-field>
+
+              <mat-divider></mat-divider>
+
+              <h3>Texto da Declaração</h3>
+              <p class="texto-declaracao">{{ textoDeclaracao }}</p>
+            </form>
+          </div>
+        </mat-tab>
+
+        <!-- Tab Visualizar -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <mat-icon>visibility</mat-icon>
+            <span class="tab-label">Visualizar</span>
+          </ng-template>
+          
+          <div class="tab-content">
+            <div class="declaracao-preview">
+              <div class="declaracao-print">
+                <h1>DECLARAÇÃO DE HIPOSSUFICIÊNCIA</h1>
+
+                <div class="declaracao-body">
+                  <p>
+                    Eu, <strong>{{ form.value.nome }}</strong>, {{ form.value.estadoCivil?.toLowerCase() }}, 
+                    {{ form.value.profissao?.toLowerCase() }}, portador(a) do RG nº <strong>{{ form.value.rg }}</strong> 
+                    e inscrito(a) no CPF sob o nº <strong>{{ form.value.cpf }}</strong>, residente e domiciliado(a) na 
+                    <strong>{{ form.value.endereco }}</strong>@if (form.value.complemento) {, {{ form.value.complemento }}}, 
+                    bairro <strong>{{ form.value.bairro }}</strong>, CEP <strong>{{ form.value.cep }}</strong>, 
+                    na cidade de <strong>{{ form.value.cidade }}</strong> - <strong>{{ form.value.estado }}</strong>.
+                  </p>
+
+                  <p class="texto-principal">
+                    {{ textoDeclaracao }}
+                  </p>
+
+                  <p class="local-data">
+                    {{ form.value.cidade }}, {{ form.value.data | date:'dd de MMMM de yyyy' }}
+                  </p>
+                </div>
+
+                <div class="declaracao-assinatura">
+                  <div class="assinatura-linha"></div>
+                  <p>{{ form.value.nome }}</p>
+                  <p>CPF: {{ form.value.cpf }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </mat-tab>
+      </mat-tab-group>
+    </mat-card-content>
+    <mat-card-actions align="end">
+      <button mat-button (click)="voltar()">Cancelar</button>
+      <button mat-raised-button color="primary" (click)="imprimir()" [disabled]="form.invalid || tabAtiva === 0">
+        <mat-icon>print</mat-icon>
+        Imprimir
+      </button>
+      <button mat-raised-button color="accent" (click)="salvar()" [disabled]="tabAtiva === 1">
+        <mat-icon>save</mat-icon>
+        Salvar
+      </button>
+    </mat-card-actions>
+  </mat-card>
+</div>
+
+<!-- Área de Impressão (fora do card, visível apenas no print) -->
+<div class="print-only">
+  <div class="declaracao-print">
+    <h1>DECLARAÇÃO DE HIPOSSUFICIÊNCIA</h1>
+
+    <div class="declaracao-body">
+      <p>
+        Eu, <strong>{{ form.value.nome }}</strong>, {{ form.value.estadoCivil?.toLowerCase() }}, 
+        {{ form.value.profissao?.toLowerCase() }}, portador(a) do RG nº <strong>{{ form.value.rg }}</strong> 
+        e inscrito(a) no CPF sob o nº <strong>{{ form.value.cpf }}</strong>, residente e domiciliado(a) na 
+        <strong>{{ form.value.endereco }}</strong>@if (form.value.complemento) {, {{ form.value.complemento }}}, 
+        bairro <strong>{{ form.value.bairro }}</strong>, CEP <strong>{{ form.value.cep }}</strong>, 
+        na cidade de <strong>{{ form.value.cidade }}</strong> - <strong>{{ form.value.estado }}</strong>.
+      </p>
+
+      <p class="texto-principal">
+        {{ textoDeclaracao }}
+      </p>
+
+      <p class="local-data">
+        {{ form.value.cidade }}, {{ form.value.data | date:'dd de MMMM de yyyy' }}
+      </p>
+    </div>
+
+    <div class="declaracao-assinatura">
+      <div class="assinatura-linha"></div>
+      <p>{{ form.value.nome }}</p>
+      <p>CPF: {{ form.value.cpf }}</p>
+    </div>
+  </div>
+</div>

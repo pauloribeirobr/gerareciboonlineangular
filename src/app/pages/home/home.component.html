@@ -1,0 +1,96 @@
+<div class="container">
+    <h1>Gerar Recibo Online</h1>
+    <p class="subtitle">Selecione o tipo de documento que deseja criar</p>
+
+    <header class="hero-section">
+        <div class="container">
+            <h1>Gerador de Recibo Online Grátis – Simples e em PDF</h1>
+            <p class="description">
+                Precisa emitir um comprovante agora? Com o nosso <strong>Gerador de Recibo Online</strong>,
+                você cria documentos profissionais em segundos, sem precisar de cadastro ou instalação.
+                Basta preencher o formulário com os dados do pagamento e clicar em <strong>GERAR PDF</strong>.
+            </p>
+        </div>
+    </header>
+
+    <div class="cards-container">
+        <mat-card class="document-card">
+            <mat-card-header>
+                <mat-icon mat-card-avatar>receipt</mat-icon>
+                <mat-card-title>Recibo Simples com Logo</mat-card-title>
+                <mat-card-subtitle>Gere recibos personalizados com logo e anexos</mat-card-subtitle>
+            </mat-card-header>
+            <mat-card-content>
+                <ul>
+                    <li>Valor e data do recibo</li>
+                    <li>Dados do destinatário e emissor</li>
+                    <li>Formas de pagamento</li>
+                    <li>Logo personalizado</li>
+                    <li>Anexar imagens</li>
+                    <li>Opção de 2 vias</li>
+                </ul>
+            </mat-card-content>
+            <mat-card-actions align="end">
+                <button mat-raised-button color="primary" routerLink="/recibo-simples-com-logo">
+                    <mat-icon>add</mat-icon>
+                    Criar Recibo
+                </button>
+            </mat-card-actions>
+        </mat-card>
+
+        <mat-card class="document-card">
+            <mat-card-header>
+                <mat-icon mat-card-avatar>description</mat-icon>
+                <mat-card-title>Declaração de Hipossuficiência</mat-card-title>
+                <mat-card-subtitle>Declare sua condição financeira para processos judiciais</mat-card-subtitle>
+            </mat-card-header>
+            <mat-card-content>
+                <ul>
+                    <li>Dados pessoais completos</li>
+                    <li>Endereço completo</li>
+                    <li>Texto padrão conforme Lei</li>
+                    <li>Formatação para impressão A4</li>
+                </ul>
+            </mat-card-content>
+            <mat-card-actions align="end">
+                <button mat-raised-button color="primary" routerLink="/declaracao-de-hipossuficiencia">
+                    <mat-icon>add</mat-icon>
+                    Criar Declaração
+                </button>
+            </mat-card-actions>
+        </mat-card>
+    </div>
+
+    @if (documentos.length > 0) {
+    <mat-divider></mat-divider>
+
+    <h2>Documentos Salvos</h2>
+
+    <mat-card>
+        <mat-card-content>
+            <mat-list>
+                @for (doc of documentos; track doc.id; let last = $last) {
+                <mat-list-item>
+                    <mat-icon matListItemIcon>{{ getIcone(doc.tipo) }}</mat-icon>
+                    <div matListItemTitle>{{ getDescricao(doc) }}</div>
+                    <div matListItemLine>
+                        {{ getTipoLabel(doc.tipo) }} - {{ doc.dataCriacao | date:'dd/MM/yyyy HH:mm' }}
+                    </div>
+                    <div matListItemMeta>
+                        <button mat-icon-button color="primary" (click)="abrirDocumento(doc)" title="Abrir">
+                            <mat-icon>open_in_new</mat-icon>
+                        </button>
+                        <button mat-icon-button color="warn" (click)="excluirDocumento(doc)" title="Excluir">
+                            <mat-icon>delete</mat-icon>
+                        </button>
+                    </div>
+                </mat-list-item>
+                @if (!last) {
+                <mat-divider></mat-divider>
+                }
+                }
+            </mat-list>
+        </mat-card-content>
+    </mat-card>
+    }
+</div>
