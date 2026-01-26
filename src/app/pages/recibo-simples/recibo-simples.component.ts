@@ -18,6 +18,7 @@ import { MatTabsModule } from '@angular/material/tabs';
 
 import { StorageService } from '../../services/storage.service';
 import { ConfirmDialogComponent } from '../../components/confirm-dialog/confirm-dialog.component';
+import { ImageCropperDialogComponent, ImageCropperDialogResult } from '../../components/image-cropper-dialog/image-cropper-dialog.component';
 import { ReciboSimples, FORMAS_PAGAMENTO, ESTADOS_BRASIL, FormaPagamento } from '../../models';
 
 @Component({
@@ -107,11 +108,25 @@ export class ReciboSimplesComponent implements OnInit {
     const input = event.target as HTMLInputElement;
     if (!input.files || input.files.length === 0) return;
     
-    this.processarImagem(input.files[0]).then(img => {
-      this.logo = img;
-      this.cdr.detectChanges();
-    });
+    const file = input.files[0];
     input.value = '';
+    
+    const dialogRef = this.dialog.open(ImageCropperDialogComponent, {
+      data: {
+        imageFile: file,
+        aspectRatio: 1,
+        title: 'Recortar Logo'
+      },
+      maxWidth: '95vw',
+      maxHeight: '95vh'
+    });
+
+    dialogRef.afterClosed().subscribe((result: ImageCropperDialogResult | undefined) => {
+      if (result?.base64) {
+        this.logo = result.base64;
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   removerLogo(): void {
@@ -135,13 +150,35 @@ export class ReciboSimplesComponent implements OnInit {
     if (!input.files || input.files.length === 0) return;
     
     const files = Array.from(input.files);
-    files.forEach(file => {
-      this.processarImagem(file).then(img => {
-        this.imagensAnexas = [...this.imagensAnexas, img];
-        this.cdr.detectChanges();
-      });
-    });
     input.value = '';
+    
+    // Processa cada arquivo sequencialmente abrindo o crop
+    this.processarAnexosComCrop(files, 0);
+  }
+
+  private processarAnexosComCrop(files: File[], index: number): void {
+    if (index >= files.length) return;
+    
+    const file = files[index];
+    
+    const dialogRef = this.dialog.open(ImageCropperDialogComponent, {
+      data: {
+        imageFile: file,
+        aspectRatio: 0, // Livre - sem aspect ratio fixo
+        title: `Recortar Anexo (${index + 1}/${files.length})`
+      },
+      maxWidth: '95vw',
+      maxHeight: '95vh'
+    });
+
+    dialogRef.afterClosed().subscribe((result: ImageCropperDialogResult | undefined) => {
+      if (result?.base64) {
+        this.imagensAnexas = [...this.imagensAnexas, result.base64];
+        this.cdr.detectChanges();
+      }
+      // Processa o próximo arquivo
+      this.processarAnexosComCrop(files, index + 1);
+    });
   }
 
   private processarImagem(file: File): Promise<string> {

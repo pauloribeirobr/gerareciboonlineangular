@@ -3,6 +3,35 @@
     <mat-icon>home</mat-icon>
   </button>
   <span>{{ title }}</span>
+  
+  <span class="spacer"></span>
+  
+  <!-- Links desktop -->
+  <div class="desktop-menu">
+    <button mat-button routerLink="/recibo-simples-com-logo">
+      <mat-icon>receipt</mat-icon>
+      Recibo
+    </button>
+    <button mat-button routerLink="/declaracao-de-hipossuficiencia">
+      <mat-icon>description</mat-icon>
+      Declaração
+    </button>
+  </div>
+  
+  <!-- Menu hambúrguer mobile -->
+  <button mat-icon-button [matMenuTriggerFor]="menu" class="mobile-menu">
+    <mat-icon>menu</mat-icon>
+  </button>
+  <mat-menu #menu="matMenu">
+    <button mat-menu-item routerLink="/recibo-simples-com-logo">
+      <mat-icon>receipt</mat-icon>
+      <span>Recibo Simples</span>
+    </button>
+    <button mat-menu-item routerLink="/declaracao-de-hipossuficiencia">
+      <mat-icon>description</mat-icon>
+      <span>Declaração de Hipossuficiência</span>
+    </button>
+  </mat-menu>
 </mat-toolbar>
 
 <main>

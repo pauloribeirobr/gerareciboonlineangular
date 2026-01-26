@@ -1,7 +1,40 @@
+:host {
+  display: block;
+  background-color: white;
+  min-height: calc(100vh - 64px);
+  overflow-x: hidden;
+  width: 100%;
+  max-width: 100%;
+}
+
 .container {
   max-width: 900px;
   margin: 0 auto;
   padding: 24px 16px;
+  overflow: hidden;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.hero-section {
+  background: #f5f5f5;
+  padding: 32px 16px;
+  margin: 0 0 24px;
+  border-radius: 8px;
+  
+  h1 {
+    text-align: center;
+    margin-bottom: 16px;
+    color: #333;
+  }
+  
+  .description {
+    text-align: center;
+    color: #666;
+    max-width: 700px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
 }
 
 h1 {
@@ -17,12 +50,24 @@ h1 {
 
 .cards-container {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: 1fr;
   gap: 24px;
   margin-bottom: 32px;
+  
+  @media (min-width: 700px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 .document-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  
+  mat-card-content {
+    flex: 1;
+  }
+  
   mat-icon[mat-card-avatar] {
     font-size: 40px;
     width: 40px;
@@ -43,14 +88,33 @@ h1 {
 
 h2 {
   margin: 32px 0 16px;
+  color: #333;
 }
 
 mat-divider {
   margin: 32px 0;
 }
 
+.saved-docs-section {
+  background: #f5f5f5;
+  padding: 24px;
+  border-radius: 8px;
+  margin-top: 24px;
+  
+  h2 {
+    margin-top: 0;
+  }
+}
+
 mat-list-item {
   mat-icon[matListItemIcon] {
     color: #3f51b5;
   }
+}
+
+footer {
+  text-align: center;
+  padding: 24px;
+  margin-top: 24px;
+  color: #666;
 }

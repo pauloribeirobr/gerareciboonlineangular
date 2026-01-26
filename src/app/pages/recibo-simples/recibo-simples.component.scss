@@ -1,7 +1,13 @@
+:host {
+  display: block;
+  background-color: white;
+  min-height: calc(100vh - 64px);
+}
+
 .container {
   max-width: 800px;
-  margin: 16px auto;
-  padding: 16px;
+  margin: 0 auto;
+  padding: 24px 16px;
 }
 
 // Estilos para tabs

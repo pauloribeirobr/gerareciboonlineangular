@@ -2,9 +2,40 @@ mat-toolbar {
   span {
     margin-left: 8px;
   }
+  
+  .spacer {
+    flex: 1 1 auto;
+  }
+  
+  .desktop-menu {
+    display: flex;
+    gap: 8px;
+    
+    button {
+      mat-icon {
+        margin-right: 4px;
+      }
+    }
+  }
+  
+  .mobile-menu {
+    display: none;
+  }
+  
+  @media (max-width: 768px) {
+    .desktop-menu {
+      display: none;
+    }
+    
+    .mobile-menu {
+      display: block;
+    }
+  }
 }
 
 main {
   min-height: calc(100vh - 64px);
-  background: #fafafa;
+  overflow-x: hidden;
+  width: 100%;
+  max-width: 100vw;
 }
