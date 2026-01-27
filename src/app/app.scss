@@ -33,9 +33,38 @@ mat-toolbar {
   }
 }
 
+.sidenav-content {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  button {
+    justify-content: flex-start;
+
+    mat-icon {
+      margin-right: 8px;
+    }
+  }
+
+  .sidenav-divider {
+    height: 1px;
+    background-color: rgba(0, 0, 0, 0.12);
+    margin: 8px 0;
+  }
+}
+
 main {
   min-height: calc(100vh - 64px);
   overflow-x: hidden;
   width: 100%;
   max-width: 100vw;
+}
+
+.logo-toolbar {
+  height: 24px;          /* Altura ainda menor para ícone compacto */
+  width: auto;           /* Mantém a proporção da largura */
+  max-width: 120px;      /* Limite reduzido para telas menores */
+  object-fit: contain;   /* Garante que a imagem não seja cortada */
+  margin-right: 16px;    /* Afasta o logo do texto/botões */
 }

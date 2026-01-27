@@ -20,6 +20,7 @@ import { PdfStorageService } from '../../services/pdf-storage.service';
 import { PdfGeneratorService, ReciboSimplesData } from '../../services/pdf-generator.service';
 import { ConfirmDialogComponent } from '../../components/confirm-dialog/confirm-dialog.component';
 import { ImageCropperDialogComponent, ImageCropperDialogResult } from '../../components/image-cropper-dialog/image-cropper-dialog.component';
+import { FooterComponent } from '../../components/footer/footer.component';
 import { ReciboSimples, FORMAS_PAGAMENTO, ESTADOS_BRASIL, FormaPagamento } from '../../models';
 
 @Component({
@@ -42,7 +43,8 @@ import { ReciboSimples, FORMAS_PAGAMENTO, ESTADOS_BRASIL, FormaPagamento } from 
     MatSnackBarModule,
     MatDialogModule,
     CurrencyPipe,
-    DatePipe
+    DatePipe,
+    FooterComponent
   ],
   templateUrl: './recibo-simples.component.html',
   styleUrl: './recibo-simples.component.scss'
@@ -114,15 +116,22 @@ export class ReciboSimplesComponent implements OnInit {
     
     const file = input.files[0];
     input.value = '';
+
+    // Limite de tamanho para mobile (fotos da câmera podem ser grandes)
+    const maxSize = window.innerWidth < 768 ? 20 * 1024 * 1024 : 10 * 1024 * 1024; // 20MB mobile, 10MB desktop
+    if (file.size > maxSize) {
+      this.snackBar.open(`Imagem muito grande. Máximo: ${maxSize / (1024 * 1024)}MB`, 'Fechar', { duration: 3000 });
+      return;
+    }
     
     const dialogRef = this.dialog.open(ImageCropperDialogComponent, {
       data: {
         imageFile: file,
-        aspectRatio: 1,
+        aspectRatio: 0, // Livre - sem aspect ratio fixo
         title: 'Recortar Logo'
       },
-      maxWidth: '95vw',
-      maxHeight: '95vh'
+      maxWidth: window.innerWidth < 768 ? '85vw' : '95vw',
+      maxHeight: window.innerWidth < 768 ? '60vh' : '95vh'
     });
 
     dialogRef.afterClosed().subscribe((result: ImageCropperDialogResult | undefined) => {
@@ -164,6 +173,14 @@ export class ReciboSimplesComponent implements OnInit {
     if (index >= files.length) return;
     
     const file = files[index];
+
+    // Limite de tamanho para mobile (fotos da câmera podem ser grandes)
+    const maxSize = window.innerWidth < 768 ? 20 * 1024 * 1024 : 10 * 1024 * 1024; // 20MB mobile, 10MB desktop
+    if (file.size > maxSize) {
+      this.snackBar.open(`Imagem ${file.name} muito grande. Máximo: ${maxSize / (1024 * 1024)}MB. Pulando...`, 'Fechar', { duration: 3000 });
+      this.processarAnexosComCrop(files, index + 1);
+      return;
+    }
     
     const dialogRef = this.dialog.open(ImageCropperDialogComponent, {
       data: {
@@ -171,8 +188,8 @@ export class ReciboSimplesComponent implements OnInit {
         aspectRatio: 0, // Livre - sem aspect ratio fixo
         title: `Recortar Anexo (${index + 1}/${files.length})`
       },
-      maxWidth: '95vw',
-      maxHeight: '95vh'
+      maxWidth: window.innerWidth < 768 ? '85vw' : '95vw',
+      maxHeight: window.innerWidth < 768 ? '60vh' : '95vh'
     });
 
     dialogRef.afterClosed().subscribe((result: ImageCropperDialogResult | undefined) => {

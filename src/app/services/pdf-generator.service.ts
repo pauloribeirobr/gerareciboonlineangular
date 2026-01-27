@@ -176,7 +176,7 @@ export class PdfGeneratorService {
       for (const img of dados.imagensAnexas) {
         content.push({
           image: img,
-          width: 400,
+          fit: [400, 300], // Largura máxima 400, altura máxima 300
           alignment: 'center',
           margin: [0, 0, 0, 20]
         });

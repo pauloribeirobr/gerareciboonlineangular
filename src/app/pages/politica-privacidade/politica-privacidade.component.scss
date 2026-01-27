@@ -1,0 +1,48 @@
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+mat-card {
+  margin: 20px 0;
+}
+
+mat-card-content {
+  padding: 20px;
+
+  h2 {
+    color: #3f51b5;
+    margin-top: 25px;
+    margin-bottom: 10px;
+  }
+
+  p {
+    line-height: 1.6;
+    margin-bottom: 15px;
+    text-align: justify;
+  }
+
+  ul {
+    line-height: 1.8;
+    margin-left: 20px;
+    margin-bottom: 15px;
+
+    li {
+      margin-bottom: 10px;
+    }
+  }
+
+  a {
+    color: #3f51b5;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+mat-card-actions {
+  padding: 16px;
+}

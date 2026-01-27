@@ -12,6 +12,7 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { StorageService } from '../../services/storage.service';
 import { PdfStorageService } from '../../services/pdf-storage.service';
 import { ConfirmDialogComponent } from '../../components/confirm-dialog/confirm-dialog.component';
+import { FooterComponent } from '../../components/footer/footer.component';
 import { Documento, ReciboSimples, DeclaracaoHipossuficiencia } from '../../models';
 
 @Component({
@@ -27,7 +28,8 @@ import { Documento, ReciboSimples, DeclaracaoHipossuficiencia } from '../../mode
     MatDividerModule,
     MatSnackBarModule,
     MatDialogModule,
-    DatePipe
+    DatePipe,
+    FooterComponent
   ],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss'

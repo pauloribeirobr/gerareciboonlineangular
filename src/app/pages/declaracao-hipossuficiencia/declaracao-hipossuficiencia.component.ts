@@ -16,6 +16,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { StorageService } from '../../services/storage.service';
 import { PdfStorageService } from '../../services/pdf-storage.service';
 import { PdfGeneratorService, DeclaracaoHipossuficienciaData } from '../../services/pdf-generator.service';
+import { FooterComponent } from '../../components/footer/footer.component';
 import { DeclaracaoHipossuficiencia, ESTADOS_CIVIS, TEXTO_DECLARACAO, ESTADOS_BRASIL } from '../../models';
 
 @Component({
@@ -35,7 +36,8 @@ import { DeclaracaoHipossuficiencia, ESTADOS_CIVIS, TEXTO_DECLARACAO, ESTADOS_BR
     MatIconModule,
     MatDividerModule,
     MatSnackBarModule,
-    DatePipe
+    DatePipe,
+    FooterComponent
   ],
   templateUrl: './declaracao-hipossuficiencia.component.html',
   styleUrl: './declaracao-hipossuficiencia.component.scss'

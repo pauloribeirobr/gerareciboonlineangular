@@ -1,39 +1,62 @@
-<mat-toolbar color="primary" class="no-print">
-  <button mat-icon-button routerLink="/">
-    <mat-icon>home</mat-icon>
-  </button>
-  <span>{{ title }}</span>
-  
-  <span class="spacer"></span>
-  
-  <!-- Links desktop -->
-  <div class="desktop-menu">
-    <button mat-button routerLink="/recibo-simples-com-logo">
-      <mat-icon>receipt</mat-icon>
-      Recibo
-    </button>
-    <button mat-button routerLink="/declaracao-de-hipossuficiencia">
-      <mat-icon>description</mat-icon>
-      Declaração
-    </button>
-  </div>
-  
-  <!-- Menu hambúrguer mobile -->
-  <button mat-icon-button [matMenuTriggerFor]="menu" class="mobile-menu">
-    <mat-icon>menu</mat-icon>
-  </button>
-  <mat-menu #menu="matMenu">
-    <button mat-menu-item routerLink="/recibo-simples-com-logo">
-      <mat-icon>receipt</mat-icon>
-      <span>Recibo Simples</span>
-    </button>
-    <button mat-menu-item routerLink="/declaracao-de-hipossuficiencia">
-      <mat-icon>description</mat-icon>
-      <span>Declaração de Hipossuficiência</span>
-    </button>
-  </mat-menu>
-</mat-toolbar>
+<mat-sidenav-container>
+  <mat-sidenav #sidenav mode="over">
+    <div class="sidenav-content">
+      <button mat-button routerLink="/" (click)="sidenav.close()">
+        <mat-icon>home</mat-icon>
+        Home
+      </button>
+      <button mat-button routerLink="/recibo-simples-com-logo" (click)="sidenav.close()">
+        <mat-icon>receipt</mat-icon>
+        Recibo
+      </button>
+      <button mat-button routerLink="/declaracao-de-hipossuficiencia" (click)="sidenav.close()">
+        <mat-icon>description</mat-icon>
+        Declaração
+      </button>
+      <div class="sidenav-divider"></div>
+      <button mat-button routerLink="/sobre" (click)="sidenav.close()">
+        <mat-icon>info</mat-icon>
+        Sobre
+      </button>
+      <button mat-button routerLink="/politica-de-privacidade" (click)="sidenav.close()">
+        <mat-icon>privacy_tip</mat-icon>
+        Política de Privacidade
+      </button>
+      <button mat-button routerLink="/contato" (click)="sidenav.close()">
+        <mat-icon>contact_mail</mat-icon>
+        Contato
+      </button>
+    </div>
+  </mat-sidenav>
+  <mat-sidenav-content #sidenavContent>
+    <mat-toolbar color="primary" class="no-print">
+      <button mat-icon-button routerLink="/">
+        <img src="iconeGeraReciboOnline.webp" alt="Gerar Recibo Online" class="logo-toolbar">
+      </button>
+      <span>{{ title }}</span>
 
-<main>
-  <router-outlet></router-outlet>
-</main>
+      <span class="spacer"></span>
+
+      <!-- Links desktop -->
+      <div class="desktop-menu">
+        <button mat-button routerLink="/recibo-simples-com-logo">
+          <mat-icon>receipt</mat-icon>
+          Recibo
+        </button>
+        <button mat-button routerLink="/declaracao-de-hipossuficiencia">
+          <mat-icon>description</mat-icon>
+          Declaração
+        </button>
+      </div>
+
+      <!-- Menu hambúrguer mobile -->
+      <button mat-icon-button (click)="sidenav.toggle()" class="mobile-menu">
+        <mat-icon>menu</mat-icon>
+      </button>
+    </mat-toolbar>
+
+    <main>
+      <router-outlet (activate)="onRouteActivate()"></router-outlet>
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>
