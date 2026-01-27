@@ -27,7 +27,7 @@ export class App implements OnInit, AfterViewInit {
   sidenavContent?: ElementRef<HTMLElement>;
 
   ngOnInit(): void {
-    if ('scrollRestoration' in history) {
+    if (typeof window !== 'undefined' && 'scrollRestoration' in history) {
       history.scrollRestoration = 'manual';
     }
   }
@@ -47,14 +47,16 @@ export class App implements OnInit, AfterViewInit {
       this.sidenavContent.nativeElement.scrollTop = 0;
     }
 
-    const element = document.getElementsByTagName('mat-sidenav-content')[0];
-    if (element) {
-      element.scrollTop = 0;
-      (element as HTMLElement).scrollTo?.(0, 0);
-    }
+    if (typeof document !== 'undefined') {
+      const element = document.getElementsByTagName('mat-sidenav-content')[0];
+      if (element) {
+        element.scrollTop = 0;
+        (element as HTMLElement).scrollTo?.(0, 0);
+      }
 
-    window.scrollTo(0, 0);
-    document.body.scrollTop = 0;
-    document.documentElement.scrollTop = 0;
+      window.scrollTo(0, 0);
+      document.body.scrollTop = 0;
+      document.documentElement.scrollTop = 0;
+    }
   }
 }

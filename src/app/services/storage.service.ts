@@ -9,11 +9,13 @@ const STORAGE_KEY = 'gerareciboonline_documentos';
 export class StorageService {
 
   private getAll(): Documento[] {
+    if (typeof localStorage === 'undefined') return [];
     const data = localStorage.getItem(STORAGE_KEY);
     return data ? JSON.parse(data) : [];
   }
 
   private saveAll(documentos: Documento[]): void {
+    if (typeof localStorage === 'undefined') return;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(documentos));
   }
 

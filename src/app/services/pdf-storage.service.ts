@@ -19,13 +19,19 @@ const STORE_NAME = 'pdfs';
 export class PdfStorageService {
   private db: IDBDatabase | null = null;
   private dbReady: Promise<IDBDatabase>;
+  private isAvailable = typeof indexedDB !== 'undefined';
 
   constructor() {
-    this.dbReady = this.initDB();
+    this.dbReady = this.isAvailable ? this.initDB() : Promise.resolve(null as any);
   }
 
   private initDB(): Promise<IDBDatabase> {
     return new Promise((resolve, reject) => {
+      if (typeof indexedDB === 'undefined') {
+        reject(new Error('IndexedDB not available'));
+        return;
+      }
+
       const request = indexedDB.open(DB_NAME, DB_VERSION);
 
       request.onerror = () => {
@@ -52,10 +58,15 @@ export class PdfStorageService {
 
   private async getDB(): Promise<IDBDatabase> {
     if (this.db) return this.db;
-    return this.dbReady;
+    const db = await this.dbReady;
+    if (!db) throw new Error('IndexedDB not available');
+    return db;
   }
 
   async salvarPdf(documentoId: string, nomeArquivo: string, blob: Blob): Promise<PdfArmazenado> {
+    if (!this.isAvailable) {
+      throw new Error('IndexedDB not available');
+    }
     const db = await this.getDB();
 
     const pdf: PdfArmazenado = {
@@ -78,6 +89,9 @@ export class PdfStorageService {
   }
 
   async listarPdfs(): Promise<PdfArmazenado[]> {
+    if (!this.isAvailable) {
+      return [];
+    }
     const db = await this.getDB();
 
     return new Promise((resolve, reject) => {
@@ -96,6 +110,9 @@ export class PdfStorageService {
   }
 
   async buscarPorDocumentoId(documentoId: string): Promise<PdfArmazenado[]> {
+    if (!this.isAvailable) {
+      return [];
+    }
     const db = await this.getDB();
 
     return new Promise((resolve, reject) => {
@@ -114,6 +131,9 @@ export class PdfStorageService {
   }
 
   async buscarPorId(id: string): Promise<PdfArmazenado | undefined> {
+    if (!this.isAvailable) {
+      return undefined;
+    }
     const db = await this.getDB();
 
     return new Promise((resolve, reject) => {
@@ -127,6 +147,9 @@ export class PdfStorageService {
   }
 
   async excluirPdf(id: string): Promise<boolean> {
+    if (!this.isAvailable) {
+      return false;
+    }
     const db = await this.getDB();
 
     return new Promise((resolve, reject) => {
