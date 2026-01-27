@@ -1,96 +1,102 @@
 <div class="container">
-    <header class="hero-section">
-        <div class="container">
-            <img src="logotipoGeraReciboOnline.png" alt="Gerar Recibo Online" class="logo-hero">
-            <h1>Gerador de Recibo Online Grátis – Simples e em PDF</h1>
-            <p class="description">
-                Precisa emitir um comprovante agora? Com o nosso <strong>Gerador de Recibo Online</strong>,
-                você cria documentos profissionais em segundos, sem precisar de cadastro ou instalação.
-                Basta preencher o formulário com os dados do pagamento e clicar em <strong>GERAR PDF</strong>.
-            </p>
+  <header class="hero-section text-center py-5">
+    <img src="logotipoGeraReciboOnline.png" alt="Gerar Recibo Online" class="logo-hero mb-4">
+    <h1 class="display-4 fw-bold mb-3">Gerador de Recibo Online Grátis – Simples e em PDF</h1>
+    <p class="lead">
+      Precisa emitir um comprovante agora? Com o nosso <strong>Gerador de Recibo Online</strong>,
+      você cria documentos profissionais em segundos, sem precisar de cadastro ou instalação.
+      Basta preencher o formulário com os dados do pagamento e clicar em <strong>GERAR PDF</strong>.
+    </p>
+  </header>
+
+  <div class="row g-4 mb-5">
+    <div class="col-md-6">
+      <div class="card h-100">
+        <div class="card-header bg-primary text-white">
+          <div class="d-flex align-items-center">
+            <i class="bi bi-receipt fs-4 me-3"></i>
+            <div>
+              <h5 class="card-title mb-1">Recibo Simples com Logo</h5>
+              <p class="card-subtitle mb-0 small">Gere recibos personalizados com logo e anexos</p>
+            </div>
+          </div>
         </div>
-    </header>
-
-    <div class="cards-container">
-        <mat-card class="document-card">
-            <mat-card-header>
-                <mat-icon mat-card-avatar>receipt</mat-icon>
-                <mat-card-title>Recibo Simples com Logo</mat-card-title>
-                <mat-card-subtitle>Gere recibos personalizados com logo e anexos</mat-card-subtitle>
-            </mat-card-header>
-            <mat-card-content>
-                <ul>
-                    <li>Valor e data do recibo</li>
-                    <li>Dados do destinatário e emissor</li>
-                    <li>Formas de pagamento</li>
-                    <li>Logo personalizado</li>
-                    <li>Anexar imagens</li>
-                    <li>Opção de 2 vias</li>
-                </ul>
-            </mat-card-content>
-            <mat-card-actions align="end">
-                <button mat-raised-button color="primary" routerLink="/recibo-simples-com-logo">
-                    <mat-icon>add</mat-icon>
-                    Criar Recibo
-                </button>
-            </mat-card-actions>
-        </mat-card>
-
-        <mat-card class="document-card">
-            <mat-card-header>
-                <mat-icon mat-card-avatar>description</mat-icon>
-                <mat-card-title>Declaração de Hipossuficiência</mat-card-title>
-                <mat-card-subtitle>Declare sua condição financeira para processos judiciais</mat-card-subtitle>
-            </mat-card-header>
-            <mat-card-content>
-                <ul>
-                    <li>Dados pessoais completos</li>
-                    <li>Endereço completo</li>
-                    <li>Texto padrão conforme Lei</li>
-                    <li>Formatação para impressão A4</li>
-                </ul>
-            </mat-card-content>
-            <mat-card-actions align="end">
-                <button mat-raised-button color="primary" routerLink="/declaracao-de-hipossuficiencia">
-                    <mat-icon>add</mat-icon>
-                    Criar Declaração
-                </button>
-            </mat-card-actions>
-        </mat-card>
+        <div class="card-body">
+          <ul class="list-unstyled">
+            <li><i class="bi bi-check-circle text-success me-2"></i>Valor e data do recibo</li>
+            <li><i class="bi bi-check-circle text-success me-2"></i>Dados do destinatário e emissor</li>
+            <li><i class="bi bi-check-circle text-success me-2"></i>Formas de pagamento</li>
+            <li><i class="bi bi-check-circle text-success me-2"></i>Logo personalizado</li>
+            <li><i class="bi bi-check-circle text-success me-2"></i>Anexar imagens</li>
+            <li><i class="bi bi-check-circle text-success me-2"></i>Opção de 2 vias</li>
+          </ul>
+        </div>
+        <div class="card-footer text-end">
+          <button class="btn btn-primary" routerLink="/recibo-simples-com-logo">
+            <i class="bi bi-plus-circle me-2"></i>Criar Recibo
+          </button>
+        </div>
+      </div>
     </div>
 
-
-    @if (documentos.length > 0) {
-    <div class="saved-docs-section">
-      <h2>Documentos Salvos</h2>
-
-      <mat-list>
-        @for (doc of documentos; track doc.id; let last = $last) {
-          <mat-list-item>
-            <mat-icon matListItemIcon>{{ getIcone(doc.tipo) }}</mat-icon>
-            <div matListItemTitle>{{ getDescricao(doc) }}</div>
-            <div matListItemLine>
-              {{ getTipoLabel(doc.tipo) }} - {{ doc.dataCriacao | date:'dd/MM/yyyy HH:mm' }}
+    <div class="col-md-6">
+      <div class="card h-100">
+        <div class="card-header bg-success text-white">
+          <div class="d-flex align-items-center">
+            <i class="bi bi-file-text fs-4 me-3"></i>
+            <div>
+              <h5 class="card-title mb-1">Declaração de Hipossuficiência</h5>
+              <p class="card-subtitle mb-0 small">Declare sua condição financeira para processos judiciais</p>
             </div>
-            <div matListItemMeta>
-              <button mat-icon-button color="primary" (click)="abrirDocumento(doc)" title="Visualizar">
-                <mat-icon>visibility</mat-icon>
-              </button>
-              <button mat-icon-button color="accent" (click)="downloadPdfDocumento(doc)" title="Download PDF">
-                <mat-icon>download</mat-icon>
-              </button>
-              <button mat-icon-button color="warn" (click)="excluirDocumento(doc)" title="Excluir">
-                <mat-icon>delete</mat-icon>
-              </button>
-            </div>
-          </mat-list-item>
-          @if (!last) {
-            <mat-divider></mat-divider>
-          }
-        }
-      </mat-list>
+          </div>
+        </div>
+        <div class="card-body">
+          <ul class="list-unstyled">
+            <li><i class="bi bi-check-circle text-success me-2"></i>Dados pessoais completos</li>
+            <li><i class="bi bi-check-circle text-success me-2"></i>Endereço completo</li>
+            <li><i class="bi bi-check-circle text-success me-2"></i>Texto padrão conforme Lei</li>
+            <li><i class="bi bi-check-circle text-success me-2"></i>Formatação para impressão A4</li>
+          </ul>
+        </div>
+        <div class="card-footer text-end">
+          <button class="btn btn-success" routerLink="/declaracao-de-hipossuficiencia">
+            <i class="bi bi-plus-circle me-2"></i>Criar Declaração
+          </button>
+        </div>
+      </div>
     </div>
-    }
+  </div>
 
-    <app-footer></app-footer>
+  @if (documentos.length > 0) {
+  <div class="saved-docs-section">
+    <h2 class="mb-4">Documentos Salvos</h2>
+
+    <div class="list-group">
+      @for (doc of documentos; track doc.id) {
+      <div class="list-group-item d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center">
+          <i class="bi {{ getIconeBootstrap(doc.tipo) }} fs-4 me-3 text-primary"></i>
+          <div>
+            <h6 class="mb-1">{{ getDescricao(doc) }}</h6>
+            <small class="text-muted">{{ getTipoLabel(doc.tipo) }} - {{ doc.dataCriacao | date:'dd/MM/yyyy HH:mm' }}</small>
+          </div>
+        </div>
+        <div class="btn-group" role="group">
+          <button class="btn btn-outline-primary btn-sm" (click)="abrirDocumento(doc)" title="Visualizar">
+            <i class="bi bi-eye"></i>
+          </button>
+          <button class="btn btn-outline-secondary btn-sm" (click)="downloadPdfDocumento(doc)" title="Download PDF">
+            <i class="bi bi-download"></i>
+          </button>
+          <button class="btn btn-outline-danger btn-sm" (click)="excluirDocumento(doc)" title="Excluir">
+            <i class="bi bi-trash"></i>
+          </button>
+        </div>
+      </div>
+      }
+    </div>
+  </div>
+  }
+
+  <app-footer></app-footer>
 </div>

@@ -1,36 +1,36 @@
 <div class="container">
-  <mat-card>
-    <mat-card-header>
-      <mat-card-title>Entre em Contato</mat-card-title>
-    </mat-card-header>
-    <mat-card-content>
+  <div class="card">
+    <div class="card-header">
+      <h5 class="card-title mb-0">Entre em Contato</h5>
+    </div>
+    <div class="card-body">
       <p class="description">
         Dúvidas, sugestões ou encontrou algum problema técnico? Estamos aqui para ouvir você!
         Sua opinião é fundamental para que possamos melhorar o Gerar Recibo Online.
       </p>
 
       <div class="contact-info">
-        <div class="info-item">
-          <mat-icon>email</mat-icon>
+        <div class="info-item d-flex align-items-center mb-3">
+          <i class="bi bi-envelope fs-4 me-3 text-primary"></i>
           <div>
             <strong>E-mail:</strong>
             <a href="mailto:pauloribeirobr@gmail.com">pauloribeirobr@gmail.com</a>
           </div>
         </div>
 
-        <div class="info-item">
-          <mat-icon>schedule</mat-icon>
+        <div class="info-item d-flex align-items-center mb-3">
+          <i class="bi bi-clock fs-4 me-3 text-primary"></i>
           <div>
             <strong>Horário de Atendimento:</strong>
-            <p>Segunda a Sexta, das 09h às 18h.</p>
+            <p class="mb-0">Segunda a Sexta, das 09h às 18h.</p>
           </div>
         </div>
 
-        <div class="info-item partnership">
-          <mat-icon>business</mat-icon>
+        <div class="info-item partnership d-flex align-items-start mb-3">
+          <i class="bi bi-building fs-4 me-3 text-primary"></i>
           <div>
             <strong>Sugestão de Parceria:</strong>
-            <p>
+            <p class="mb-0">
               Se você é uma empresa e gostaria de uma solução personalizada ou integração via API
               para geração de recibos em massa, entre em contato através do e-mail acima com o
               assunto <strong>"Parceria Corporativa"</strong>.
@@ -39,14 +39,14 @@
         </div>
       </div>
 
-      <mat-card-actions align="end">
-        <button mat-raised-button color="primary" routerLink="/">
-          <mat-icon>home</mat-icon>
+      <div class="card-footer text-end">
+        <button class="btn btn-primary" routerLink="/">
+          <i class="bi bi-house me-2"></i>
           Voltar para Home
         </button>
-      </mat-card-actions>
-    </mat-card-content>
-  </mat-card>
+      </div>
+    </div>
+  </div>
 
   <app-footer></app-footer>
 </div>

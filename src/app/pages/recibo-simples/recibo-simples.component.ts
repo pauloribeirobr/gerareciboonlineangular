@@ -2,18 +2,9 @@ import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule, CurrencyPipe, DatePipe } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { MatCardModule } from '@angular/material/card';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
-import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatNativeDateModule } from '@angular/material/core';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
-import { MatDividerModule } from '@angular/material/divider';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+
+import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
+import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
 
 import { StorageService } from '../../services/storage.service';
 import { PdfStorageService } from '../../services/pdf-storage.service';
@@ -30,22 +21,12 @@ import { ReciboSimples, FORMAS_PAGAMENTO, ESTADOS_BRASIL, FormaPagamento } from 
     CommonModule,
     ReactiveFormsModule,
     RouterModule,
-    MatCardModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatSelectModule,
-    MatDatepickerModule,
-    MatNativeDateModule,
-    MatCheckboxModule,
-    MatButtonModule,
-    MatIconModule,
-    MatDividerModule,
-    MatSnackBarModule,
-    MatDialogModule,
+    BsDatepickerModule,
     CurrencyPipe,
     DatePipe,
     FooterComponent
   ],
+  providers: [BsModalService],
   templateUrl: './recibo-simples.component.html',
   styleUrl: './recibo-simples.component.scss'
 })
@@ -56,9 +37,8 @@ export class ReciboSimplesComponent implements OnInit {
   private pdfGeneratorService = inject(PdfGeneratorService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
-  private snackBar = inject(MatSnackBar);
   private cdr = inject(ChangeDetectorRef);
-  private dialog = inject(MatDialog);
+  private modalService = inject(BsModalService);
 
   form!: FormGroup;
   formasPagamento = FORMAS_PAGAMENTO;
@@ -79,9 +59,12 @@ export class ReciboSimplesComponent implements OnInit {
   }
 
   private initForm(): void {
+    const hoje = new Date();
+    const dataFormatada = hoje.toISOString().split('T')[0]; // Formato YYYY-MM-DD para input date
+    
     this.form = this.fb.group({
       valor: [null, [Validators.required, Validators.min(0.01)]],
-      dataRecibo: [new Date(), Validators.required],
+      dataRecibo: [dataFormatada, Validators.required],
       destinatarioNome: ['', Validators.required],
       destinatarioCpfCnpj: [''],
       referenteA: [''],
@@ -120,21 +103,22 @@ export class ReciboSimplesComponent implements OnInit {
     // Limite de tamanho para mobile (fotos da câmera podem ser grandes)
     const maxSize = window.innerWidth < 768 ? 20 * 1024 * 1024 : 10 * 1024 * 1024; // 20MB mobile, 10MB desktop
     if (file.size > maxSize) {
-      this.snackBar.open(`Imagem muito grande. Máximo: ${maxSize / (1024 * 1024)}MB`, 'Fechar', { duration: 3000 });
+      alert(`Imagem muito grande. Máximo: ${maxSize / (1024 * 1024)}MB`);
       return;
     }
     
-    const dialogRef = this.dialog.open(ImageCropperDialogComponent, {
-      data: {
-        imageFile: file,
-        aspectRatio: 0, // Livre - sem aspect ratio fixo
-        title: 'Recortar Logo'
+    const modalRef: BsModalRef = this.modalService.show(ImageCropperDialogComponent, {
+      initialState: {
+        data: {
+          imageFile: file,
+          aspectRatio: 0, // Livre - sem aspect ratio fixo
+          title: 'Recortar Logo'
+        }
       },
-      maxWidth: window.innerWidth < 768 ? '85vw' : '95vw',
-      maxHeight: window.innerWidth < 768 ? '60vh' : '95vh'
+      class: window.innerWidth < 768 ? 'modal-lg' : 'modal-xl'
     });
 
-    dialogRef.afterClosed().subscribe((result: ImageCropperDialogResult | undefined) => {
+    modalRef.content?.onClose.subscribe((result: ImageCropperDialogResult | undefined) => {
       if (result?.base64) {
         this.logo = result.base64;
         this.cdr.detectChanges();
@@ -143,19 +127,10 @@ export class ReciboSimplesComponent implements OnInit {
   }
 
   removerLogo(): void {
-    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
-      data: {
-        titulo: 'Excluir Logo',
-        mensagem: 'Tem certeza que deseja excluir o logo?'
-      }
-    });
-
-    dialogRef.afterClosed().subscribe(result => {
-      if (result) {
-        this.logo = null;
-        this.cdr.detectChanges();
-      }
-    });
+    if (confirm('Tem certeza que deseja excluir o logo?')) {
+      this.logo = null;
+      this.cdr.detectChanges();
+    }
   }
 
   onImagensSelected(event: Event): void {
@@ -177,22 +152,23 @@ export class ReciboSimplesComponent implements OnInit {
     // Limite de tamanho para mobile (fotos da câmera podem ser grandes)
     const maxSize = window.innerWidth < 768 ? 20 * 1024 * 1024 : 10 * 1024 * 1024; // 20MB mobile, 10MB desktop
     if (file.size > maxSize) {
-      this.snackBar.open(`Imagem ${file.name} muito grande. Máximo: ${maxSize / (1024 * 1024)}MB. Pulando...`, 'Fechar', { duration: 3000 });
+      alert(`Imagem ${file.name} muito grande. Máximo: ${maxSize / (1024 * 1024)}MB. Pulando...`);
       this.processarAnexosComCrop(files, index + 1);
       return;
     }
     
-    const dialogRef = this.dialog.open(ImageCropperDialogComponent, {
-      data: {
-        imageFile: file,
-        aspectRatio: 0, // Livre - sem aspect ratio fixo
-        title: `Recortar Anexo (${index + 1}/${files.length})`
+    const modalRef: BsModalRef = this.modalService.show(ImageCropperDialogComponent, {
+      initialState: {
+        data: {
+          imageFile: file,
+          aspectRatio: 0, // Livre - sem aspect ratio fixo
+          title: `Recortar Anexo (${index + 1}/${files.length})`
+        }
       },
-      maxWidth: window.innerWidth < 768 ? '85vw' : '95vw',
-      maxHeight: window.innerWidth < 768 ? '60vh' : '95vh'
+      class: window.innerWidth < 768 ? 'modal-lg' : 'modal-xl'
     });
 
-    dialogRef.afterClosed().subscribe((result: ImageCropperDialogResult | undefined) => {
+    modalRef.content?.onClose.subscribe((result: ImageCropperDialogResult | undefined) => {
       if (result?.base64) {
         this.imagensAnexas = [...this.imagensAnexas, result.base64];
         this.cdr.detectChanges();
@@ -244,28 +220,19 @@ export class ReciboSimplesComponent implements OnInit {
   }
 
   removerImagemAnexa(index: number): void {
-    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
-      data: {
-        titulo: 'Excluir Imagem',
-        mensagem: 'Tem certeza que deseja excluir esta imagem anexa?'
-      }
-    });
-
-    dialogRef.afterClosed().subscribe(result => {
-      if (result) {
-        this.imagensAnexas.splice(index, 1);
-        this.cdr.detectChanges();
-      }
-    });
+    if (confirm('Tem certeza que deseja excluir esta imagem anexa?')) {
+      this.imagensAnexas.splice(index, 1);
+      this.cdr.detectChanges();
+    }
   }
 
   async salvarEGerarPdf(): Promise<void> {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.snackBar.open('Por favor, preencha todos os campos obrigatórios.', 'Fechar', { duration: 3000 });
+      alert('Por favor, preencha todos os campos obrigatórios.');
       return;
     }
-
+    
     if (this.gerandoPdf) {
       return;
     }
@@ -278,7 +245,7 @@ export class ReciboSimplesComponent implements OnInit {
       const dadosRecibo = {
         tipo: 'recibo-simples' as const,
         valor: formValue.valor,
-        dataRecibo: formValue.dataRecibo.toISOString(),
+        dataRecibo: new Date(formValue.dataRecibo).toISOString(),
         destinatarioNome: formValue.destinatarioNome,
         destinatarioCpfCnpj: formValue.destinatarioCpfCnpj || undefined,
         referenteA: formValue.referenteA || undefined,
@@ -303,11 +270,12 @@ export class ReciboSimplesComponent implements OnInit {
       }
 
       await this.gerarPdf(documentoId);
-      this.snackBar.open('Recibo salvo e PDF gerado com sucesso!', 'Fechar', { duration: 3000 });
+      
+      alert('Recibo salvo e PDF gerado com sucesso!');
       this.router.navigate(['/']);
     } catch (error) {
       console.error('Erro ao gerar PDF:', error);
-      this.snackBar.open('Recibo salvo, mas ocorreu um erro ao gerar o PDF.', 'Fechar', { duration: 5000 });
+      alert('Recibo salvo, mas ocorreu um erro ao gerar o PDF.');
     } finally {
       this.gerandoPdf = false;
       this.cdr.detectChanges();
@@ -320,7 +288,7 @@ export class ReciboSimplesComponent implements OnInit {
 
     const dadosPdf: ReciboSimplesData = {
       valor: formValue.valor,
-      dataRecibo: formValue.dataRecibo.toISOString(),
+      dataRecibo: new Date(formValue.dataRecibo).toISOString(),
       destinatarioNome: formValue.destinatarioNome,
       destinatarioCpfCnpj: formValue.destinatarioCpfCnpj || undefined,
       referenteA: formValue.referenteA || undefined,
@@ -347,7 +315,7 @@ export class ReciboSimplesComponent implements OnInit {
 
   async downloadPdf(): Promise<void> {
     if (!this.editandoId) {
-      this.snackBar.open('Nenhum PDF disponível para download.', 'Fechar', { duration: 3000 });
+      alert('Nenhum PDF disponível para download.');
       return;
     }
 
@@ -355,7 +323,7 @@ export class ReciboSimplesComponent implements OnInit {
       const pdfs = await this.pdfStorageService.buscarPorDocumentoId(this.editandoId);
 
       if (!pdfs || pdfs.length === 0) {
-        this.snackBar.open('PDF não encontrado.', 'Fechar', { duration: 3000 });
+        alert('PDF não encontrado.');
         return;
       }
 
@@ -369,10 +337,10 @@ export class ReciboSimplesComponent implements OnInit {
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
 
-      this.snackBar.open('PDF baixado com sucesso!', 'Fechar', { duration: 2000 });
+      alert('PDF baixado com sucesso!');
     } catch (error) {
       console.error('Erro ao baixar PDF:', error);
-      this.snackBar.open('Erro ao baixar o PDF.', 'Fechar', { duration: 3000 });
+      alert('Erro ao baixar o PDF.');
     }
   }
 

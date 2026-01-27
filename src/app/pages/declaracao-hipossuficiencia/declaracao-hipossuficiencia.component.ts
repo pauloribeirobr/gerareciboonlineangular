@@ -2,16 +2,9 @@ import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { MatCardModule } from '@angular/material/card';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
-import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatNativeDateModule } from '@angular/material/core';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
-import { MatDividerModule } from '@angular/material/divider';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+
+import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
+import { BsDatepickerModule, BsDatepickerConfig } from 'ngx-bootstrap/datepicker';
 
 import { StorageService } from '../../services/storage.service';
 import { PdfStorageService } from '../../services/pdf-storage.service';
@@ -26,19 +19,11 @@ import { DeclaracaoHipossuficiencia, ESTADOS_CIVIS, TEXTO_DECLARACAO, ESTADOS_BR
     CommonModule,
     ReactiveFormsModule,
     RouterModule,
-    MatCardModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatSelectModule,
-    MatDatepickerModule,
-    MatNativeDateModule,
-    MatButtonModule,
-    MatIconModule,
-    MatDividerModule,
-    MatSnackBarModule,
+    BsDatepickerModule,
     DatePipe,
     FooterComponent
   ],
+  providers: [BsModalService],
   templateUrl: './declaracao-hipossuficiencia.component.html',
   styleUrl: './declaracao-hipossuficiencia.component.scss'
 })
@@ -49,8 +34,8 @@ export class DeclaracaoHipossuficienciaComponent implements OnInit {
   private pdfGeneratorService = inject(PdfGeneratorService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
-  private snackBar = inject(MatSnackBar);
   private cdr = inject(ChangeDetectorRef);
+  private modalService = inject(BsModalService);
 
   form!: FormGroup;
   estadosCivis = ESTADOS_CIVIS;
@@ -59,6 +44,12 @@ export class DeclaracaoHipossuficienciaComponent implements OnInit {
   modoVisualizacao = false;
   editandoId: string | null = null;
   gerandoPdf = false;
+
+  bsConfig: Partial<BsDatepickerConfig> = {
+    dateInputFormat: 'DD/MM/YYYY',
+    containerClass: 'theme-default',
+    showWeekNumbers: false
+  };
 
   ngOnInit(): void {
     this.initForm();
@@ -102,7 +93,7 @@ export class DeclaracaoHipossuficienciaComponent implements OnInit {
   async salvarEGerarPdf(): Promise<void> {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.snackBar.open('Por favor, preencha todos os campos obrigatórios.', 'Fechar', { duration: 3000 });
+      alert('Por favor, preencha todos os campos obrigatórios.');
       return;
     }
 
@@ -143,11 +134,11 @@ export class DeclaracaoHipossuficienciaComponent implements OnInit {
 
       await this.gerarPdf(documentoId);
 
-      this.snackBar.open('Declaração salva e PDF gerado com sucesso!', 'Fechar', { duration: 3000 });
+      alert('Declaração salva e PDF gerado com sucesso!');
       this.router.navigate(['/']);
     } catch (error) {
       console.error('Erro ao gerar PDF:', error);
-      this.snackBar.open('Declaração salva, mas ocorreu um erro ao gerar o PDF.', 'Fechar', { duration: 5000 });
+      alert('Declaração salva, mas ocorreu um erro ao gerar o PDF.');
     } finally {
       this.gerandoPdf = false;
       this.cdr.detectChanges();
@@ -180,7 +171,7 @@ export class DeclaracaoHipossuficienciaComponent implements OnInit {
 
   async downloadPdf(): Promise<void> {
     if (!this.editandoId) {
-      this.snackBar.open('Nenhum PDF disponível para download.', 'Fechar', { duration: 3000 });
+      alert('Nenhum PDF disponível para download.');
       return;
     }
 
@@ -188,7 +179,7 @@ export class DeclaracaoHipossuficienciaComponent implements OnInit {
       const pdfs = await this.pdfStorageService.buscarPorDocumentoId(this.editandoId);
 
       if (!pdfs || pdfs.length === 0) {
-        this.snackBar.open('PDF não encontrado.', 'Fechar', { duration: 3000 });
+        alert('PDF não encontrado.');
         return;
       }
 
@@ -202,10 +193,10 @@ export class DeclaracaoHipossuficienciaComponent implements OnInit {
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
 
-      this.snackBar.open('PDF baixado com sucesso!', 'Fechar', { duration: 2000 });
+      alert('PDF baixado com sucesso!');
     } catch (error) {
       console.error('Erro ao baixar PDF:', error);
-      this.snackBar.open('Erro ao baixar o PDF.', 'Fechar', { duration: 3000 });
+      alert('Erro ao baixar o PDF.');
     }
   }
 

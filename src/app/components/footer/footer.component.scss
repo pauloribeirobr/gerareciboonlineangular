@@ -1,36 +1,19 @@
+// Footer styles - Bootstrap handles most styling
 .site-footer {
-  text-align: center;
-  padding: 32px 16px;
-  margin-top: 48px;
-  background: #f5f5f5;
-  border-top: 1px solid #e0e0e0;
+  border-top: 1px solid #dee2e6;
 
   .footer-links {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 16px;
-
-    a {
-      color: #3f51b5;
-      text-decoration: none;
-      font-size: 14px;
+    .btn-link {
+      font-size: 0.9rem;
+      padding: 0.5rem 0.75rem;
 
       &:hover {
-        text-decoration: underline;
+        color: #0d6efd !important;
       }
-    }
-
-    .separator {
-      color: #999;
     }
   }
 
   .footer-copyright {
-    color: #666;
-    font-size: 12px;
-    margin: 0;
+    font-size: 0.875rem;
   }
 }

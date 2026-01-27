@@ -1,6 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { MatButtonModule } from '@angular/material/button';
+import { BsModalRef } from 'ngx-bootstrap/modal';
 
 export interface ConfirmDialogData {
   titulo: string;
@@ -10,27 +9,35 @@ export interface ConfirmDialogData {
 @Component({
   selector: 'app-confirm-dialog',
   standalone: true,
-  imports: [MatDialogModule, MatButtonModule],
   template: `
-    <h2 mat-dialog-title>{{ data.titulo }}</h2>
-    <mat-dialog-content>
+    <div class="modal-header">
+      <h5 class="modal-title">{{ data.titulo }}</h5>
+      <button type="button" class="btn-close" (click)="cancelar()" aria-label="Close"></button>
+    </div>
+    <div class="modal-body">
       <p>{{ data.mensagem }}</p>
-    </mat-dialog-content>
-    <mat-dialog-actions align="end">
-      <button mat-button (click)="cancelar()">Cancelar</button>
-      <button mat-raised-button color="warn" (click)="confirmar()">Excluir</button>
-    </mat-dialog-actions>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" (click)="cancelar()">Cancelar</button>
+      <button type="button" class="btn btn-danger" (click)="confirmar()">Excluir</button>
+    </div>
   `
 })
 export class ConfirmDialogComponent {
-  private dialogRef = inject(MatDialogRef<ConfirmDialogComponent>);
-  data: ConfirmDialogData = inject(MAT_DIALOG_DATA);
+  modalRef = inject(BsModalRef);
+  data: ConfirmDialogData = {} as ConfirmDialogData;
 
   cancelar(): void {
-    this.dialogRef.close(false);
+    this.modalRef.hide();
+    if (this.modalRef.onHidden) {
+      this.modalRef.onHidden.emit(false);
+    }
   }
 
   confirmar(): void {
-    this.dialogRef.close(true);
+    this.modalRef.hide();
+    if (this.modalRef.onHidden) {
+      this.modalRef.onHidden.emit(true);
+    }
   }
 }

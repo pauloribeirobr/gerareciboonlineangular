@@ -1,8 +1,6 @@
-import { Component, inject, ViewChild, OnInit } from '@angular/core';
+import { Component, inject, ViewChild, OnInit, EventEmitter, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
+import { BsModalRef } from 'ngx-bootstrap/modal';
 import { ImageCropperComponent, ImageCroppedEvent, LoadedImage, OutputFormat } from 'ngx-image-cropper';
 
 export interface ImageCropperDialogData {
@@ -21,21 +19,21 @@ export interface ImageCropperDialogResult {
   standalone: true,
   imports: [
     CommonModule,
-    MatDialogModule,
-    MatButtonModule,
-    MatIconModule,
     ImageCropperComponent
   ],
   template: `
-    <h2 mat-dialog-title>{{ data.title || 'Recortar Imagem' }}</h2>
-    <mat-dialog-content>
+    <div class="modal-header">
+      <h5 class="modal-title">{{ data.title || 'Recortar Imagem' }}</h5>
+      <button type="button" class="btn-close" (click)="cancelar()" aria-label="Close"></button>
+    </div>
+    <div class="modal-body">
       @if (loading) {
-        <div class="loading">Carregando imagem...</div>
+        <div class="loading text-center py-4">Carregando imagem...</div>
       }
       @if (loadError) {
-        <div class="error">Erro ao carregar imagem. Tente novamente.</div>
+        <div class="error text-center py-4 text-danger">Erro ao carregar imagem. Tente novamente.</div>
       }
-      <div class="cropper-container" [class.hidden]="loading || loadError">
+      <div class="cropper-container" [class.d-none]="loading || loadError">
         <image-cropper
           #cropper
           [imageFile]="compressedFile || data.imageFile"
@@ -50,31 +48,31 @@ export interface ImageCropperDialogResult {
           (loadImageFailed)="onLoadImageFailed()"
         />
       </div>
-      
+
       @if (!loading && !loadError) {
-        <div class="controls">
-          <button mat-icon-button (click)="rotateLeft()" title="Girar para esquerda">
-            <mat-icon>rotate_left</mat-icon>
+        <div class="controls d-flex justify-content-center gap-2 mt-3 p-2 bg-light rounded">
+          <button class="btn btn-outline-secondary btn-sm" (click)="rotateLeft()" title="Girar para esquerda">
+            <i class="bi bi-arrow-counterclockwise"></i>
           </button>
-          <button mat-icon-button (click)="rotateRight()" title="Girar para direita">
-            <mat-icon>rotate_right</mat-icon>
+          <button class="btn btn-outline-secondary btn-sm" (click)="rotateRight()" title="Girar para direita">
+            <i class="bi bi-arrow-clockwise"></i>
           </button>
-          <button mat-icon-button (click)="flipHorizontal()" title="Espelhar horizontal">
-            <mat-icon>flip</mat-icon>
+          <button class="btn btn-outline-secondary btn-sm" (click)="flipHorizontal()" title="Espelhar horizontal">
+            <i class="bi bi-arrow-left-right"></i>
           </button>
-          <button mat-icon-button (click)="flipVertical()" title="Espelhar vertical" class="flip-vertical">
-            <mat-icon>flip</mat-icon>
+          <button class="btn btn-outline-secondary btn-sm" (click)="flipVertical()" title="Espelhar vertical">
+            <i class="bi bi-arrow-up-down"></i>
           </button>
         </div>
       }
-    </mat-dialog-content>
-    <mat-dialog-actions align="end">
-      <button mat-button (click)="cancelar()">Cancelar</button>
-      <button mat-raised-button color="primary" (click)="confirmar()" [disabled]="!croppedImage || loading">
-        <mat-icon>crop</mat-icon>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" (click)="cancelar()">Cancelar</button>
+      <button type="button" class="btn btn-primary" (click)="confirmar()" [disabled]="!croppedImage || loading">
+        <i class="bi bi-crop me-2"></i>
         Recortar
       </button>
-    </mat-dialog-actions>
+    </div>
   `,
   styles: [`
     .cropper-container {
@@ -82,11 +80,7 @@ export interface ImageCropperDialogResult {
       min-height: 200px;
       overflow: hidden;
     }
-    
-    .cropper-container.hidden {
-      display: none;
-    }
-    
+
     .loading, .error {
       display: flex;
       align-items: center;
@@ -94,36 +88,12 @@ export interface ImageCropperDialogResult {
       min-height: 200px;
       color: #666;
     }
-    
+
     .error {
-      color: #f44336;
+      color: #dc3545;
     }
-    
-    .controls {
-      display: flex;
-      justify-content: center;
-      gap: 8px;
-      margin-top: 16px;
-      padding: 8px;
-      background: #f5f5f5;
-      border-radius: 8px;
-    }
-    
-    .flip-vertical mat-icon {
-      transform: rotate(90deg);
-    }
-    
-    mat-dialog-content {
-      min-width: 280px;
-      max-width: 500px;
-    }
-    
+
     @media (max-width: 600px) {
-      mat-dialog-content {
-        min-width: auto;
-        width: 100%;
-      }
-      
       .cropper-container {
         max-height: 35vh;
         min-height: 120px;
@@ -132,8 +102,9 @@ export interface ImageCropperDialogResult {
   `]
 })
 export class ImageCropperDialogComponent implements OnInit {
-  private dialogRef = inject(MatDialogRef<ImageCropperDialogComponent>);
-  data = inject<ImageCropperDialogData>(MAT_DIALOG_DATA);
+  modalRef = inject(BsModalRef);
+  data: ImageCropperDialogData = {} as ImageCropperDialogData;
+  onClose = new EventEmitter<ImageCropperDialogResult | undefined>();
 
   @ViewChild('cropper') cropper!: ImageCropperComponent;
 
@@ -151,8 +122,13 @@ export class ImageCropperDialogComponent implements OnInit {
   };
 
   ngOnInit(): void {
+    // Para ngx-bootstrap, os dados vêm do initialState
+    if (this.modalRef) {
+      Object.assign(this.data, this.modalRef.content || {});
+    }
+
     // Comprimir imagem no mobile se for grande
-    if (window.innerWidth < 768 && this.data.imageFile.size > 1024 * 1024) { // > 1MB
+    if (window.innerWidth < 768 && this.data.imageFile?.size > 1024 * 1024) { // > 1MB
       this.compressImage(this.data.imageFile).then(compressed => {
         this.compressedFile = compressed;
       }).catch(() => {
@@ -256,12 +232,14 @@ export class ImageCropperDialogComponent implements OnInit {
   }
 
   cancelar(): void {
-    this.dialogRef.close();
+    this.modalRef.hide();
+    this.onClose.emit(undefined);
   }
 
   confirmar(): void {
     if (this.croppedImage) {
-      this.dialogRef.close({ base64: this.croppedImage } as ImageCropperDialogResult);
+      this.modalRef.hide();
+      this.onClose.emit({ base64: this.croppedImage } as ImageCropperDialogResult);
     }
   }
 }

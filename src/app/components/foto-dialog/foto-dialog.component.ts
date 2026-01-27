@@ -1,10 +1,6 @@
 import { Component, ElementRef, ViewChild, inject, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
-import { MatTabsModule } from '@angular/material/tabs';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { BsModalRef } from 'ngx-bootstrap/modal';
 
 export interface FotoDialogData {
   multiplas: boolean;
@@ -18,39 +14,50 @@ export interface FotoDialogResult {
 @Component({
   selector: 'app-foto-dialog',
   standalone: true,
-  imports: [CommonModule, MatDialogModule, MatButtonModule, MatIconModule, MatTabsModule, MatProgressSpinnerModule],
+  imports: [CommonModule],
   template: `
-    <h2 mat-dialog-title>{{ data.titulo || 'Capturar Foto' }}</h2>
-    <mat-dialog-content>
-      <mat-tab-group>
-        <mat-tab label="Câmera">
+    <div class="modal-header">
+      <h5 class="modal-title">{{ data.titulo || 'Capturar Foto' }}</h5>
+      <button type="button" class="btn-close" (click)="fechar()"></button>
+    </div>
+    <div class="modal-body">
+      <ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link active" id="camera-tab" data-bs-toggle="tab" data-bs-target="#camera" type="button" role="tab">Câmera</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="arquivo-tab" data-bs-toggle="tab" data-bs-target="#arquivo" type="button" role="tab">Arquivo</button>
+        </li>
+      </ul>
+      <div class="tab-content" id="myTabContent">
+        <div class="tab-pane fade show active" id="camera" role="tabpanel">
           <div style="padding: 16px;">
             @if (cameraErro) {
-              <div style="color: #d32f2f; background: #ffebee; padding: 12px; border-radius: 4px; margin-bottom: 16px;">
-                <mat-icon style="vertical-align: middle; margin-right: 8px;">warning</mat-icon>
+              <div class="alert alert-danger">
+                <i class="bi bi-exclamation-triangle me-2"></i>
                 {{ cameraErro }}
               </div>
             }
             @if (!cameraAtiva && !cameraErro) {
-              <button mat-raised-button color="primary" (click)="iniciarCamera()">
-                <mat-icon>camera_alt</mat-icon>
+              <button class="btn btn-primary" (click)="iniciarCamera()">
+                <i class="bi bi-camera me-1"></i>
                 Abrir Câmera
               </button>
             }
             @if (cameraAtiva) {
               <video #videoElement autoplay playsinline style="width: 100%; max-width: 400px;"></video>
               <div style="margin-top: 16px;">
-                <button mat-raised-button color="primary" (click)="capturarFoto()">
-                  <mat-icon>photo_camera</mat-icon>
+                <button class="btn btn-primary me-2" (click)="capturarFoto()">
+                  <i class="bi bi-camera-fill me-1"></i>
                   Capturar
                 </button>
-                <button mat-button (click)="pararCamera()">Parar Câmera</button>
+                <button class="btn btn-secondary" (click)="pararCamera()">Parar Câmera</button>
               </div>
             }
             <canvas #canvasElement style="display: none;"></canvas>
           </div>
-        </mat-tab>
-        <mat-tab label="Arquivo">
+        </div>
+        <div class="tab-pane fade" id="arquivo" role="tabpanel">
           <div style="padding: 16px;">
             <input type="file" 
                    #fileInputCamera 
@@ -65,24 +72,24 @@ export interface FotoDialogResult {
                    (change)="onFileSelected($event)"
                    style="display: none;">
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-              <button mat-raised-button color="primary" (click)="fileInputCamera.click()" [disabled]="carregando">
-                <mat-icon>photo_camera</mat-icon>
+              <button class="btn btn-primary" (click)="fileInputCamera.click()" [disabled]="carregando">
+                <i class="bi bi-camera me-1"></i>
                 Tirar Foto
               </button>
-              <button mat-stroked-button (click)="fileInputGallery.click()" [disabled]="carregando">
-                <mat-icon>photo_library</mat-icon>
+              <button class="btn btn-outline-primary" (click)="fileInputGallery.click()" [disabled]="carregando">
+                <i class="bi bi-images me-1"></i>
                 Galeria
               </button>
             </div>
             @if (carregando) {
               <div style="margin-top: 16px; display: flex; align-items: center; gap: 8px;">
-                <mat-spinner diameter="24"></mat-spinner>
+                <div class="spinner-border spinner-border-sm" role="status"></div>
                 <span>Processando imagem...</span>
               </div>
             }
           </div>
-        </mat-tab>
-      </mat-tab-group>
+        </div>
+      </div>
 
       @if (imagensCapturadas.length > 0) {
         <div style="margin-top: 16px;">
@@ -91,31 +98,31 @@ export interface FotoDialogResult {
             @for (img of imagensCapturadas; track img; let i = $index) {
               <div style="position: relative;">
                 <img [src]="img" style="width: 80px; height: 80px; object-fit: cover; border-radius: 4px;">
-                <button mat-icon-button 
-                        style="position: absolute; top: -8px; right: -8px; transform: scale(0.7);"
+                <button class="btn btn-danger btn-sm" 
+                        style="position: absolute; top: -8px; right: -8px; border-radius: 50%; width: 24px; height: 24px; padding: 0; display: flex; align-items: center; justify-content: center;"
                         (click)="removerImagem(i)">
-                  <mat-icon>close</mat-icon>
+                  <i class="bi bi-x"></i>
                 </button>
               </div>
             }
           </div>
         </div>
       }
-    </mat-dialog-content>
-    <mat-dialog-actions align="end">
-      <button mat-button (click)="cancelar()">Cancelar</button>
-      <button mat-raised-button color="primary" 
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" (click)="cancelar()">Cancelar</button>
+      <button class="btn btn-primary" 
               [disabled]="imagensCapturadas.length === 0"
               (click)="confirmar()">
         Confirmar
       </button>
-    </mat-dialog-actions>
+    </div>
   `
 })
 export class FotoDialogComponent implements OnDestroy {
-  private dialogRef = inject(MatDialogRef<FotoDialogComponent>);
+  modalRef!: BsModalRef;
   private cdr = inject(ChangeDetectorRef);
-  data: FotoDialogData = inject(MAT_DIALOG_DATA);
+  data: FotoDialogData = { multiplas: false };
 
   @ViewChild('videoElement') videoElement!: ElementRef<HTMLVideoElement>;
   @ViewChild('canvasElement') canvasElement!: ElementRef<HTMLCanvasElement>;
@@ -125,6 +132,13 @@ export class FotoDialogComponent implements OnDestroy {
   carregando = false;
   imagensCapturadas: string[] = [];
   private stream: MediaStream | null = null;
+  resultado: FotoDialogResult | null = null;
+
+  fechar(): void {
+    this.pararCamera();
+    this.resultado = null;
+    this.modalRef.hide();
+  }
 
   async iniciarCamera(): Promise<void> {
     this.cameraErro = null;
@@ -282,12 +296,14 @@ export class FotoDialogComponent implements OnDestroy {
 
   cancelar(): void {
     this.pararCamera();
-    this.dialogRef.close(null);
+    this.resultado = null;
+    this.modalRef.hide();
   }
 
   confirmar(): void {
     this.pararCamera();
-    this.dialogRef.close({ imagens: this.imagensCapturadas } as FotoDialogResult);
+    this.resultado = { imagens: this.imagensCapturadas };
+    this.modalRef.hide();
   }
 
   ngOnDestroy(): void {
