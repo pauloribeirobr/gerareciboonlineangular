@@ -7,6 +7,7 @@ import localePt from '@angular/common/locales/pt';
 
 import { routes } from './app.routes';
 import { provideServiceWorker } from '@angular/service-worker';
+import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
 
 registerLocaleData(localePt, 'pt-BR');
 
@@ -20,6 +21,6 @@ export const appConfig: ApplicationConfig = {
     provideServiceWorker('ngsw-worker.js', {
       enabled: !isDevMode(),
       registrationStrategy: 'registerWhenStable:30000'
-    })
+    }), provideClientHydration(withEventReplay())
   ]
 };
