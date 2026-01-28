@@ -1,52 +1,32 @@
-<div class="container">
-  <mat-card>
-    <mat-card-header>
-      <mat-card-title>Entre em Contato</mat-card-title>
-    </mat-card-header>
-    <mat-card-content>
-      <p class="description">
+<div class="container mx-auto p-4">
+  <div class="bg-white shadow rounded-lg p-6">
+    <div class="mb-4">
+      <h1 class="text-2xl font-bold">Entre em Contato</h1>
+    </div>
+    <div>
+      <p class="description mb-4">
         Dúvidas, sugestões ou encontrou algum problema técnico? Estamos aqui para ouvir você!
         Sua opinião é fundamental para que possamos melhorar o Gerar Recibo Online.
       </p>
 
       <div class="contact-info">
-        <div class="info-item">
-          <mat-icon>email</mat-icon>
+        <div class="info-item flex items-center mb-2">
+          <lucide-angular [name]="MailIcon" class="w-5 h-5 mr-2"></lucide-angular>
           <div>
             <strong>E-mail:</strong>
-            <a href="mailto:pauloribeirobr@gmail.com">pauloribeirobr@gmail.com</a>
-          </div>
-        </div>
-
-        <div class="info-item">
-          <mat-icon>schedule</mat-icon>
-          <div>
-            <strong>Horário de Atendimento:</strong>
-            <p>Segunda a Sexta, das 09h às 18h.</p>
-          </div>
-        </div>
-
-        <div class="info-item partnership">
-          <mat-icon>business</mat-icon>
-          <div>
-            <strong>Sugestão de Parceria:</strong>
-            <p>
-              Se você é uma empresa e gostaria de uma solução personalizada ou integração via API
-              para geração de recibos em massa, entre em contato através do e-mail acima com o
-              assunto <strong>"Parceria Corporativa"</strong>.
-            </p>
+            <a href="mailto:pauloribeirobr@gmail.com" class="text-blue-600">pauloribeirobr@gmail.com</a>
           </div>
         </div>
       </div>
 
-      <mat-card-actions align="end">
-        <button mat-raised-button color="primary" routerLink="/">
-          <mat-icon>home</mat-icon>
+      <div class="flex justify-end mt-4">
+        <button class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 flex items-center" routerLink="/">
+          <lucide-angular [name]="HomeIcon" class="w-5 h-5 mr-2"></lucide-angular>
           Voltar para Home
         </button>
-      </mat-card-actions>
-    </mat-card-content>
-  </mat-card>
+      </div>
+    </div>
+  </div>
 
   <app-footer></app-footer>
 </div>

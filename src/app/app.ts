@@ -1,27 +1,30 @@
 import { Component, OnInit, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
 import { RouterOutlet, RouterLink } from '@angular/router';
-import { MatToolbarModule } from '@angular/material/toolbar';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatSidenavModule } from '@angular/material/sidenav';
+import { CommonModule } from '@angular/common';
+import { LucideAngularModule } from 'lucide-angular';
 
 @Component({
   selector: 'app-root',
   imports: [
+    CommonModule,
     RouterOutlet,
     RouterLink,
-    MatToolbarModule,
-    MatButtonModule,
-    MatIconModule,
-    MatMenuModule,
-    MatSidenavModule
+    LucideAngularModule
   ],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
 export class App implements OnInit, AfterViewInit {
   title = 'Gerar Recibo Online';
+  sidenavOpen = false;
+
+  HomeIcon = 'home';
+  ReceiptIcon = 'receipt';
+  DescriptionIcon = 'file-text';
+  InfoIcon = 'info';
+  ShieldIcon = 'shield';
+  MailIcon = 'mail';
+  MenuIcon = 'menu';
 
   @ViewChild('sidenavContent', { read: ElementRef })
   sidenavContent?: ElementRef<HTMLElement>;

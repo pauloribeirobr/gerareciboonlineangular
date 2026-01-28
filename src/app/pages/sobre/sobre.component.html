@@ -1,24 +1,24 @@
-<div class="container">
-  <mat-card>
-    <mat-card-header>
-      <mat-card-title>Sobre o Gerar Recibo Online</mat-card-title>
-    </mat-card-header>
-    <mat-card-content>
-      <h2>Quem Somos</h2>
-      <p>
+<div class="container mx-auto px-4 py-8">
+  <div class="bg-white shadow-lg rounded-lg overflow-hidden">
+    <div class="bg-gray-50 px-6 py-4 border-b">
+      <h1 class="text-2xl font-bold text-gray-800">Sobre o Gerar Recibo Online</h1>
+    </div>
+    <div class="p-6">
+      <h2 class="text-xl font-semibold mb-3">Quem Somos</h2>
+      <p class="mb-4">
         O <strong>Gerar Recibo Online</strong> é uma plataforma gratuita e sem necessidade de cadastro
         que permite a criação rápida e profissional de recibos e declarações em formato PDF.
       </p>
 
-      <h2>Nossa Missão</h2>
-      <p>
+      <h2 class="text-xl font-semibold mb-3">Nossa Missão</h2>
+      <p class="mb-4">
         Facilitar a vida de profissionais autônomos, pequenos empreendedores e pessoas físicas
         que precisam emitir comprovantes de pagamento e declarações de forma simples, rápida e
         sem custos.
       </p>
 
-      <h2>O que Oferecemos</h2>
-      <ul>
+      <h2 class="text-xl font-semibold mb-3">O que Oferecemos</h2>
+      <ul class="list-disc list-inside mb-4 ml-4">
         <li><strong>Recibo Simples:</strong> Crie recibos personalizados com logo, anexos e opção de 2 vias</li>
         <li><strong>Declaração de Hipossuficiência:</strong> Gere declarações formatadas conforme a legislação</li>
         <li><strong>Geração de PDF:</strong> Documentos profissionais prontos para impressão</li>
@@ -26,20 +26,20 @@
         <li><strong>100% Gratuito:</strong> Sem cadastro, sem taxas, sem limitações</li>
       </ul>
 
-      <h2>Segurança e Privacidade</h2>
-      <p>
+      <h2 class="text-xl font-semibold mb-3">Segurança e Privacidade</h2>
+      <p class="mb-4">
         Todos os documentos são gerados e armazenados localmente no seu navegador.
         Não coletamos, armazenamos ou compartilhamos seus dados pessoais ou documentos em nossos servidores.
       </p>
 
-      <mat-card-actions align="end">
-        <button mat-raised-button color="primary" routerLink="/">
-          <mat-icon>home</mat-icon>
+      <div class="flex justify-end pt-4 border-t">
+        <button class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg flex items-center gap-2" routerLink="/">
+          <lucide-angular [name]="HomeIcon" [size]="20" class="text-white"></lucide-angular>
           Voltar para Home
         </button>
-      </mat-card-actions>
-    </mat-card-content>
-  </mat-card>
+      </div>
+    </div>
+  </div>
 
   <app-footer></app-footer>
 </div>

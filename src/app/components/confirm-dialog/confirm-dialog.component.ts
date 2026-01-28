@@ -1,6 +1,5 @@
-import { Component, inject } from '@angular/core';
-import { MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { MatButtonModule } from '@angular/material/button';
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
 
 export interface ConfirmDialogData {
   titulo: string;
@@ -10,27 +9,26 @@ export interface ConfirmDialogData {
 @Component({
   selector: 'app-confirm-dialog',
   standalone: true,
-  imports: [MatDialogModule, MatButtonModule],
+  imports: [CommonModule],
   template: `
-    <h2 mat-dialog-title>{{ data.titulo }}</h2>
-    <mat-dialog-content>
-      <p>{{ data.mensagem }}</p>
-    </mat-dialog-content>
-    <mat-dialog-actions align="end">
-      <button mat-button (click)="cancelar()">Cancelar</button>
-      <button mat-raised-button color="warn" (click)="confirmar()">Excluir</button>
-    </mat-dialog-actions>
+    <div class="p-6">
+      <h2 class="text-xl font-bold mb-4">{{ data?.titulo || 'Confirmação' }}</h2>
+      <p class="mb-6">{{ data?.mensagem || 'Tem certeza?' }}</p>
+      <div class="flex justify-end gap-3">
+        <button class="px-4 py-2 bg-gray-300 hover:bg-gray-400 rounded" (click)="cancelar()">Cancelar</button>
+        <button class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded" (click)="confirmar()">Excluir</button>
+      </div>
+    </div>
   `
 })
 export class ConfirmDialogComponent {
-  private dialogRef = inject(MatDialogRef<ConfirmDialogComponent>);
-  data: ConfirmDialogData = inject(MAT_DIALOG_DATA);
+  data?: ConfirmDialogData;
 
   cancelar(): void {
-    this.dialogRef.close(false);
+    // Placeholder
   }
 
   confirmar(): void {
-    this.dialogRef.close(true);
+    // Placeholder
   }
 }

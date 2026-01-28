@@ -1,93 +1,93 @@
-<div class="container">
-  <mat-card>
-    <mat-card-header>
-      <mat-card-title>Política de Privacidade</mat-card-title>
-    </mat-card-header>
-    <mat-card-content>
-      <p><strong>Última atualização:</strong> Janeiro de 2026</p>
+<div class="container mx-auto px-4 py-8">
+  <div class="bg-white shadow-lg rounded-lg overflow-hidden">
+    <div class="bg-gray-50 px-6 py-4 border-b">
+      <h1 class="text-2xl font-bold text-gray-800">Política de Privacidade</h1>
+    </div>
+    <div class="p-6">
+      <p class="mb-4"><strong>Última atualização:</strong> Janeiro de 2026</p>
 
-      <h2>1. Introdução</h2>
-      <p>
+      <h2 class="text-xl font-semibold mb-3">1. Introdução</h2>
+      <p class="mb-4">
         O <strong>Gerar Recibo Online</strong> respeita a sua privacidade e está comprometido em proteger
         seus dados pessoais. Esta Política de Privacidade explica como tratamos as informações quando você
         utiliza nosso serviço.
       </p>
 
-      <h2>2. Dados Coletados</h2>
-      <p>
+      <h2 class="text-xl font-semibold mb-3">2. Dados Coletados</h2>
+      <p class="mb-4">
         Nossa plataforma funciona 100% no navegador do usuário. <strong>NÃO coletamos, armazenamos ou
         transmitimos nenhum dado pessoal ou documento para nossos servidores.</strong>
       </p>
-      <p>
+      <p class="mb-4">
         Todos os dados que você insere nos formulários são:
       </p>
-      <ul>
+      <ul class="list-disc list-inside mb-4 ml-4">
         <li>Processados localmente no seu navegador</li>
         <li>Armazenados apenas no armazenamento local (localStorage e IndexedDB) do seu navegador</li>
         <li>Nunca enviados para servidores externos</li>
       </ul>
 
-      <h2>3. Uso de Cookies</h2>
-      <p>
+      <h2 class="text-xl font-semibold mb-3">3. Uso de Cookies</h2>
+      <p class="mb-4">
         Utilizamos apenas cookies técnicos essenciais para o funcionamento da aplicação.
         Não utilizamos cookies de rastreamento ou publicidade.
       </p>
 
-      <h2>4. Armazenamento Local</h2>
-      <p>
+      <h2 class="text-xl font-semibold mb-3">4. Armazenamento Local</h2>
+      <p class="mb-4">
         Os documentos e PDFs gerados são armazenados exclusivamente no navegador do seu dispositivo através de:
       </p>
-      <ul>
+      <ul class="list-disc list-inside mb-4 ml-4">
         <li><strong>localStorage:</strong> Para metadados dos documentos</li>
         <li><strong>IndexedDB:</strong> Para armazenamento dos arquivos PDF</li>
       </ul>
-      <p>
+      <p class="mb-4">
         Você pode excluir esses dados a qualquer momento através das configurações do seu navegador ou
         usando a opção de excluir documentos dentro da própria aplicação.
       </p>
 
-      <h2>5. Segurança</h2>
-      <p>
+      <h2 class="text-xl font-semibold mb-3">5. Segurança</h2>
+      <p class="mb-4">
         Como todos os dados são processados e armazenados localmente no seu dispositivo, a segurança
         dos seus documentos depende da segurança do seu próprio dispositivo e navegador.
       </p>
 
-      <h2>6. Compartilhamento de Dados</h2>
-      <p>
+      <h2 class="text-xl font-semibold mb-3">6. Compartilhamento de Dados</h2>
+      <p class="mb-4">
         <strong>NÃO compartilhamos nenhum dado com terceiros</strong>, pois não temos acesso aos seus dados.
         Toda a geração e armazenamento de documentos ocorre no seu navegador.
       </p>
 
-      <h2>7. Direitos do Usuário</h2>
-      <p>
+      <h2 class="text-xl font-semibold mb-3">7. Direitos do Usuário</h2>
+      <p class="mb-4">
         Você tem total controle sobre seus dados:
       </p>
-      <ul>
+      <ul class="list-disc list-inside mb-4 ml-4">
         <li>Acessar e visualizar seus documentos salvos</li>
         <li>Excluir documentos individualmente</li>
         <li>Limpar todos os dados do navegador</li>
       </ul>
 
-      <h2>8. Alterações na Política</h2>
-      <p>
+      <h2 class="text-xl font-semibold mb-3">8. Alterações na Política</h2>
+      <p class="mb-4">
         Podemos atualizar esta Política de Privacidade periodicamente. Recomendamos que você revise
         esta página ocasionalmente para estar ciente de quaisquer mudanças.
       </p>
 
-      <h2>9. Contato</h2>
-      <p>
+      <h2 class="text-xl font-semibold mb-3">9. Contato</h2>
+      <p class="mb-4">
         Se você tiver dúvidas sobre esta Política de Privacidade, entre em contato através da
-        <a routerLink="/contato">página de contato</a>.
+        <a routerLink="/contato" class="text-blue-600 hover:text-blue-800">página de contato</a>.
       </p>
 
-      <mat-card-actions align="end">
-        <button mat-raised-button color="primary" routerLink="/">
-          <mat-icon>home</mat-icon>
+      <div class="flex justify-end pt-4 border-t">
+        <button class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg flex items-center gap-2" routerLink="/">
+          <lucide-angular [name]="HomeIcon" [size]="20" class="text-white"></lucide-angular>
           Voltar para Home
         </button>
-      </mat-card-actions>
-    </mat-card-content>
-  </mat-card>
+      </div>
+    </div>
+  </div>
 
   <app-footer></app-footer>
 </div>

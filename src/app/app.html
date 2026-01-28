@@ -1,62 +1,69 @@
-<mat-sidenav-container>
-  <mat-sidenav #sidenav mode="over">
-    <div class="sidenav-content">
-      <button mat-button routerLink="/" (click)="sidenav.close()">
-        <mat-icon>home</mat-icon>
-        Home
-      </button>
-      <button mat-button routerLink="/recibo-simples-com-logo" (click)="sidenav.close()">
-        <mat-icon>receipt</mat-icon>
-        Recibo
-      </button>
-      <button mat-button routerLink="/declaracao-de-hipossuficiencia" (click)="sidenav.close()">
-        <mat-icon>description</mat-icon>
-        Declaração
-      </button>
-      <div class="sidenav-divider"></div>
-      <button mat-button routerLink="/sobre" (click)="sidenav.close()">
-        <mat-icon>info</mat-icon>
-        Sobre
-      </button>
-      <button mat-button routerLink="/politica-de-privacidade" (click)="sidenav.close()">
-        <mat-icon>privacy_tip</mat-icon>
-        Política de Privacidade
-      </button>
-      <button mat-button routerLink="/contato" (click)="sidenav.close()">
-        <mat-icon>contact_mail</mat-icon>
-        Contato
-      </button>
+<div class="flex h-screen">
+  <!-- Drawer -->
+  <div [class]="sidenavOpen ? 'fixed inset-0 z-50 lg:relative lg:inset-auto lg:z-auto' : 'hidden lg:block'">
+    <div class="flex h-full">
+      <div class="w-64 bg-white shadow-lg lg:shadow-none border-r">
+        <div class="p-4 space-y-2">
+          <button class="flex items-center w-full p-2 text-gray-700 hover:bg-gray-100 rounded" routerLink="/" (click)="sidenavOpen = false">
+            <lucide-angular [name]="HomeIcon" class="w-5 h-5 mr-2"></lucide-angular>
+            Home
+          </button>
+          <button class="flex items-center w-full p-2 text-gray-700 hover:bg-gray-100 rounded" routerLink="/recibo-simples-com-logo" (click)="sidenavOpen = false">
+            <lucide-angular [name]="ReceiptIcon" class="w-5 h-5 mr-2"></lucide-angular>
+            Recibo
+          </button>
+          <button class="flex items-center w-full p-2 text-gray-700 hover:bg-gray-100 rounded" routerLink="/declaracao-de-hipossuficiencia" (click)="sidenavOpen = false">
+            <lucide-angular [name]="DescriptionIcon" class="w-5 h-5 mr-2"></lucide-angular>
+            Declaração
+          </button>
+          <hr class="my-2">
+          <button class="flex items-center w-full p-2 text-gray-700 hover:bg-gray-100 rounded" routerLink="/sobre" (click)="sidenavOpen = false">
+            <lucide-angular [name]="InfoIcon" class="w-5 h-5 mr-2"></lucide-angular>
+            Sobre
+          </button>
+          <button class="flex items-center w-full p-2 text-gray-700 hover:bg-gray-100 rounded" routerLink="/politica-de-privacidade" (click)="sidenavOpen = false">
+            <lucide-angular [name]="ShieldIcon" class="w-5 h-5 mr-2"></lucide-angular>
+            Política de Privacidade
+          </button>
+          <button class="flex items-center w-full p-2 text-gray-700 hover:bg-gray-100 rounded" routerLink="/contato" (click)="sidenavOpen = false">
+            <lucide-angular [name]="MailIcon" class="w-5 h-5 mr-2"></lucide-angular>
+            Contato
+          </button>
+        </div>
+      </div>
+      <!-- Overlay for mobile -->
+      <div class="fixed inset-0 bg-black bg-opacity-50 lg:hidden" (click)="sidenavOpen = false" *ngIf="sidenavOpen"></div>
     </div>
-  </mat-sidenav>
-  <mat-sidenav-content #sidenavContent>
-    <mat-toolbar color="primary" class="no-print">
-      <button mat-icon-button routerLink="/">
-        <img src="iconeGeraReciboOnline.webp" alt="Gerar Recibo Online" class="logo-toolbar">
-      </button>
-      <span>{{ title }}</span>
+  </div>
 
-      <span class="spacer"></span>
-
-      <!-- Links desktop -->
-      <div class="desktop-menu">
-        <button mat-button routerLink="/recibo-simples-com-logo">
-          <mat-icon>receipt</mat-icon>
-          Recibo
+  <!-- Main content -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <header class="bg-blue-600 text-white p-4 no-print shadow">
+      <div class="flex items-center justify-between">
+        <button routerLink="/" class="flex items-center">
+          <img src="iconeGeraReciboOnline.webp" alt="Gerar Recibo Online" class="h-8 mr-2">
+          <span class="text-lg font-semibold">{{ title }}</span>
         </button>
-        <button mat-button routerLink="/declaracao-de-hipossuficiencia">
-          <mat-icon>description</mat-icon>
-          Declaração
+
+        <div class="hidden lg:flex space-x-4">
+          <button class="flex items-center p-2 hover:bg-blue-700 rounded" routerLink="/recibo-simples-com-logo">
+            <lucide-angular [name]="ReceiptIcon" class="w-5 h-5 mr-2"></lucide-angular>
+            Recibo
+          </button>
+          <button class="flex items-center p-2 hover:bg-blue-700 rounded" routerLink="/declaracao-de-hipossuficiencia">
+            <lucide-angular [name]="DescriptionIcon" class="w-5 h-5 mr-2"></lucide-angular>
+            Declaração
+          </button>
+        </div>
+
+        <button class="lg:hidden p-2 hover:bg-blue-700 rounded" (click)="sidenavOpen = !sidenavOpen">
+          <lucide-angular [name]="MenuIcon" class="w-6 h-6"></lucide-angular>
         </button>
       </div>
+    </header>
 
-      <!-- Menu hambúrguer mobile -->
-      <button mat-icon-button (click)="sidenav.toggle()" class="mobile-menu">
-        <mat-icon>menu</mat-icon>
-      </button>
-    </mat-toolbar>
-
-    <main>
+    <main class="flex-1 overflow-auto p-4">
       <router-outlet (activate)="onRouteActivate()"></router-outlet>
     </main>
-  </mat-sidenav-content>
-</mat-sidenav-container>
+  </div>
+</div>

@@ -1,184 +1,189 @@
-<div class="container">
-  <mat-card class="no-print">
-    <mat-card-header>
-      <mat-card-title>Recibo Simples com Logo</mat-card-title>
-    </mat-card-header>
-    <mat-card-content>
-      <form [formGroup]="form">
-              <div class="form-row">
-                <mat-form-field appearance="outline">
-                  <mat-label>Valor do Recibo</mat-label>
-                  <input matInput type="number" formControlName="valor" placeholder="0.00">
-                  <span matTextPrefix>R$&nbsp;</span>
-                  @if (form.get('valor')?.hasError('required')) {
-                    <mat-error>Valor é obrigatório</mat-error>
-                  }
-                </mat-form-field>
+<div class="max-w-4xl mx-auto p-6">
+  <ui-card class="no-print">
+    <ui-card-header>
+      <ui-card-title>Recibo Simples com Logo</ui-card-title>
+    </ui-card-header>
 
-                <mat-form-field appearance="outline">
-                  <mat-label>Data do Recibo</mat-label>
-                  <input matInput [matDatepicker]="picker" formControlName="dataRecibo">
-                  <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
-                  <mat-datepicker #picker></mat-datepicker>
-                  @if (form.get('dataRecibo')?.hasError('required')) {
-                    <mat-error>Data é obrigatória</mat-error>
-                  }
-                </mat-form-field>
-              </div>
+    <ui-card-content>
+      <form [formGroup]="form" class="space-y-6">
+        <!-- Valor e Data -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="space-y-2">
+            <ui-label for="valor">Valor do Recibo *</ui-label>
+            <div class="relative">
+              <span class="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground">R$</span>
+              <ui-input id="valor" type="number" formControlName="valor" placeholder="0.00" class="pl-12"></ui-input>
+            </div>
+            @if (form.get('valor')?.hasError('required')) {
+              <p class="text-destructive text-sm">Valor é obrigatório</p>
+            }
+          </div>
 
-              <h3>Destinatário</h3>
-              <div class="form-row">
-                <mat-form-field appearance="outline">
-                  <mat-label>Nome do Destinatário</mat-label>
-                  <input matInput formControlName="destinatarioNome">
-                  @if (form.get('destinatarioNome')?.hasError('required')) {
-                    <mat-error>Nome é obrigatório</mat-error>
-                  }
-                </mat-form-field>
+          <div class="space-y-2">
+            <ui-label for="dataRecibo">Data do Recibo *</ui-label>
+            <ui-input id="dataRecibo" type="date" formControlName="dataRecibo"></ui-input>
+            @if (form.get('dataRecibo')?.hasError('required')) {
+              <p class="text-destructive text-sm">Data é obrigatória</p>
+            }
+          </div>
+        </div>
 
-                <mat-form-field appearance="outline">
-                  <mat-label>CPF ou CNPJ</mat-label>
-                  <input matInput formControlName="destinatarioCpfCnpj">
-                </mat-form-field>
-              </div>
+        <h3 class="text-lg font-semibold">Destinatário</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="space-y-2">
+            <ui-label for="destinatarioNome">Nome do Destinatário *</ui-label>
+            <ui-input id="destinatarioNome" type="text" formControlName="destinatarioNome"></ui-input>
+            @if (form.get('destinatarioNome')?.hasError('required')) {
+              <p class="text-destructive text-sm">Nome é obrigatório</p>
+            }
+          </div>
 
-              <mat-form-field appearance="outline" class="full-width">
-                <mat-label>Referente a</mat-label>
-                <textarea matInput formControlName="referenteA" rows="2"></textarea>
-              </mat-form-field>
+          <div class="space-y-2">
+            <ui-label for="destinatarioCpfCnpj">CPF ou CNPJ</ui-label>
+            <ui-input id="destinatarioCpfCnpj" type="text" formControlName="destinatarioCpfCnpj"></ui-input>
+          </div>
+        </div>
 
-              <div class="form-row">
-                <mat-form-field appearance="outline">
-                  <mat-label>Cidade</mat-label>
-                  <input matInput formControlName="cidade">
-                </mat-form-field>
+        <div class="space-y-2">
+          <ui-label for="referenteA">Referente a</ui-label>
+          <ui-textarea id="referenteA" formControlName="referenteA" [rows]="2"></ui-textarea>
+        </div>
 
-                <mat-form-field appearance="outline">
-                  <mat-label>Estado</mat-label>
-                  <mat-select formControlName="estado">
-                    @for (estado of estados; track estado) {
-                      <mat-option [value]="estado">{{ estado }}</mat-option>
-                    }
-                  </mat-select>
-                </mat-form-field>
-              </div>
+        <!-- Cidade e Estado -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="space-y-2">
+            <ui-label for="cidade">Cidade</ui-label>
+            <ui-input id="cidade" type="text" formControlName="cidade"></ui-input>
+          </div>
 
-              <mat-divider></mat-divider>
+          <div class="space-y-2">
+            <ui-label for="estado">Estado</ui-label>
+            <ui-select formControlName="estado" placeholder="Selecione um estado">
+              @for (estado of estados; track estado) {
+                <option [value]="estado">{{ estado }}</option>
+              }
+            </ui-select>
+          </div>
+        </div>
 
-              <h3>Emissor</h3>
-              <div class="form-row">
-                <mat-form-field appearance="outline">
-                  <mat-label>Nome do Emissor</mat-label>
-                  <input matInput formControlName="emissorNome">
-                  @if (form.get('emissorNome')?.hasError('required')) {
-                    <mat-error>Nome é obrigatório</mat-error>
-                  }
-                </mat-form-field>
+        <hr>
 
-                <mat-form-field appearance="outline">
-                  <mat-label>CPF/CNPJ do Emissor</mat-label>
-                  <input matInput formControlName="emissorCpfCnpj">
-                </mat-form-field>
-              </div>
+        <h3 class="text-lg font-semibold">Emissor</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="space-y-2">
+            <ui-label for="emissorNome">Nome do Emissor *</ui-label>
+            <ui-input id="emissorNome" type="text" formControlName="emissorNome"></ui-input>
+            @if (form.get('emissorNome')?.hasError('required')) {
+              <p class="text-destructive text-sm">Nome é obrigatório</p>
+            }
+          </div>
 
-              <mat-form-field appearance="outline">
-                <mat-label>Telefone do Emissor</mat-label>
-                <input matInput formControlName="emissorTelefone">
-              </mat-form-field>
+          <div class="space-y-2">
+            <ui-label for="emissorCpfCnpj">CPF/CNPJ do Emissor</ui-label>
+            <ui-input id="emissorCpfCnpj" type="text" formControlName="emissorCpfCnpj"></ui-input>
+          </div>
+        </div>
 
-              <mat-divider></mat-divider>
+        <div class="space-y-2">
+          <ui-label for="emissorTelefone">Telefone do Emissor</ui-label>
+          <ui-input id="emissorTelefone" type="text" formControlName="emissorTelefone"></ui-input>
+        </div>
 
-              <h3>Pagamento</h3>
-              <mat-form-field appearance="outline">
-                <mat-label>Forma de Pagamento</mat-label>
-                <mat-select formControlName="formaPagamento">
-                  @for (forma of formasPagamento; track forma.value) {
-                    <mat-option [value]="forma.value">{{ forma.label }}</mat-option>
-                  }
-                </mat-select>
-              </mat-form-field>
+        <hr>
 
-              <mat-checkbox formControlName="duasVias">Imprimir em 2 vias</mat-checkbox>
+        <h3 class="text-lg font-semibold">Pagamento</h3>
+        <div class="space-y-2">
+          <ui-label for="formaPagamento">Forma de Pagamento</ui-label>
+          <ui-select formControlName="formaPagamento" placeholder="Selecione uma forma de pagamento">
+            @for (forma of formasPagamento; track forma.value) {
+              <option [value]="forma.value">{{ forma.label }}</option>
+            }
+          </ui-select>
+        </div>
 
-              <mat-divider></mat-divider>
+        <div class="flex items-center space-x-2">
+          <ui-checkbox id="duasVias" formControlName="duasVias"></ui-checkbox>
+          <ui-label for="duasVias" class="text-sm">Imprimir em 2 vias</ui-label>
+        </div>
 
-              <h3>Logo</h3>
-              <div class="images-section">
-                @if (logo) {
-                  <div class="image-preview">
-                    <img [src]="logo" alt="Logo">
-                    <button mat-icon-button color="warn" (click)="removerLogo()">
-                      <mat-icon>delete</mat-icon>
-                    </button>
-                  </div>
-                } @else {
-                  <input type="file" #logoInput accept="image/*" capture="environment" 
-                         (change)="onLogoSelected($event)" style="display: none;">
-                  <input type="file" #logoGallery accept="image/*" 
-                         (change)="onLogoSelected($event)" style="display: none;">
-                  <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                    <button mat-raised-button color="primary" (click)="logoInput.click()" class="mobile-only">
-                      <mat-icon>photo_camera</mat-icon>
-                      Tirar Foto
-                    </button>
-                    <button mat-stroked-button (click)="logoGallery.click()">
-                      <mat-icon>photo_library</mat-icon>
-                      Galeria
-                    </button>
-                  </div>
-                }
-              </div>
+        <hr>
 
-              <h3>Imagens Anexas</h3>
-              <div class="images-section">
-                <input type="file" #imagensInput accept="image/*" capture="environment" 
-                       (change)="onImagensSelected($event)" style="display: none;">
-                <input type="file" #imagensGallery accept="image/*" multiple
-                       (change)="onImagensSelected($event)" style="display: none;">
-                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                  <button mat-raised-button color="primary" (click)="imagensInput.click()" class="mobile-only">
-                    <mat-icon>photo_camera</mat-icon>
-                    Tirar Foto
-                  </button>
-                  <button mat-stroked-button (click)="imagensGallery.click()">
-                    <mat-icon>photo_library</mat-icon>
-                    Galeria
-                  </button>
+        <h3 class="text-lg font-semibold">Logo</h3>
+        <div class="space-y-4">
+          @if (logo) {
+            <div class="relative inline-block">
+              <img [src]="logo" alt="Logo" class="max-w-xs max-h-32 border rounded">
+              <ui-button type="button" (click)="removerLogo()" variant="destructive" size="sm" class="absolute -top-2 -right-2 rounded-full p-1">
+                <lucide-icon [img]="TrashIcon" class="w-4 h-4"></lucide-icon>
+              </ui-button>
+            </div>
+          } @else {
+            <input type="file" #logoInput accept="image/*" capture="environment" (change)="onLogoSelected($event)" class="hidden">
+            <input type="file" #logoGallery accept="image/*" (change)="onLogoSelected($event)" class="hidden">
+            <div class="flex gap-2 flex-wrap">
+              <ui-button type="button" (click)="logoInput.click()" variant="default" class="md:hidden">
+                <lucide-icon [img]="CameraIcon" class="w-4 h-4 mr-2"></lucide-icon>
+                Tirar Foto
+              </ui-button>
+              <ui-button type="button" (click)="logoGallery.click()" variant="outline">
+                <lucide-icon [img]="GalleryIcon" class="w-4 h-4 mr-2"></lucide-icon>
+                Galeria
+              </ui-button>
+            </div>
+          }
+        </div>
+
+        <h3 class="text-lg font-semibold">Imagens Anexas</h3>
+        <div class="space-y-4">
+          <input type="file" #imagensInput accept="image/*" capture="environment" (change)="onImagensSelected($event)" class="hidden">
+          <input type="file" #imagensGallery accept="image/*" multiple (change)="onImagensSelected($event)" class="hidden">
+          <div class="flex gap-2 flex-wrap">
+            <ui-button type="button" (click)="imagensInput.click()" variant="default" class="md:hidden">
+              <lucide-icon [img]="CameraIcon" class="w-4 h-4 mr-2"></lucide-icon>
+              Tirar Foto
+            </ui-button>
+            <ui-button type="button" (click)="imagensGallery.click()" variant="outline">
+              <lucide-icon [img]="GalleryIcon" class="w-4 h-4 mr-2"></lucide-icon>
+              Galeria
+            </ui-button>
+          </div>
+          @if (imagensAnexas.length > 0) {
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+              @for (img of imagensAnexas; track img; let i = $index) {
+                <div class="relative">
+                  <img [src]="img" alt="Anexo" class="w-full h-32 object-cover border rounded">
+                  <ui-button type="button" (click)="removerImagemAnexa(i)" variant="destructive" size="sm" class="absolute -top-2 -right-2 rounded-full p-1">
+                    <lucide-icon [img]="TrashIcon" class="w-4 h-4"></lucide-icon>
+                  </ui-button>
                 </div>
-                @if (imagensAnexas.length > 0) {
-                  <div class="images-grid">
-                    @for (img of imagensAnexas; track img; let i = $index) {
-                      <div class="image-preview">
-                        <img [src]="img" alt="Anexo">
-                        <button mat-icon-button color="warn" (click)="removerImagemAnexa(i)">
-                          <mat-icon>delete</mat-icon>
-                        </button>
-                      </div>
-                    }
-                  </div>
-                }
-              </div>
-            </form>
-    </mat-card-content>
-    <mat-card-actions align="end">
-      <button mat-button (click)="voltar()">Cancelar</button>
+              }
+            </div>
+          }
+        </div>
+      </form>
+    </ui-card-content>
+
+    <ui-card-footer class="flex justify-end space-x-4">
+      <ui-button type="button" (click)="voltar()" variant="outline">
+        Cancelar
+      </ui-button>
       @if (modoVisualizacao) {
-        <button mat-raised-button color="primary" (click)="downloadPdf()">
-          <mat-icon>download</mat-icon>
+        <ui-button type="button" (click)="downloadPdf()" variant="default">
+          <lucide-icon [img]="DownloadIcon" class="w-4 h-4 mr-2"></lucide-icon>
           Download PDF
-        </button>
+        </ui-button>
       } @else {
-        <button mat-raised-button color="accent" (click)="salvarEGerarPdf()" [disabled]="form.invalid || gerandoPdf">
-          <mat-icon>save</mat-icon>
+        <ui-button type="button" (click)="salvarEGerarPdf()" [disabled]="form.invalid || gerandoPdf" variant="default">
+          <lucide-icon [img]="SaveIcon" class="w-4 h-4 mr-2"></lucide-icon>
           @if (gerandoPdf) {
             <span>Salvando...</span>
           } @else {
             <span>Salvar</span>
           }
-        </button>
+        </ui-button>
       }
-    </mat-card-actions>
-  </mat-card>
+    </ui-card-footer>
+  </ui-card>
 </div>
 
 <!-- Área de Impressão (fora do card, visível apenas no print) -->

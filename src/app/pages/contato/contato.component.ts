@@ -1,10 +1,8 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MatCardModule } from '@angular/material/card';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
 import { RouterModule } from '@angular/router';
 import { FooterComponent } from '../../components/footer/footer.component';
+import { LucideAngularModule } from 'lucide-angular';
 
 @Component({
   selector: 'app-contato',
@@ -12,13 +10,13 @@ import { FooterComponent } from '../../components/footer/footer.component';
   imports: [
     CommonModule,
     RouterModule,
-    MatCardModule,
-    MatButtonModule,
-    MatIconModule,
+    LucideAngularModule,
     FooterComponent
   ],
   templateUrl: './contato.component.html',
   styleUrl: './contato.component.scss'
 })
 export class ContatoComponent {
+  MailIcon = 'mail';
+  HomeIcon = 'home';
 }

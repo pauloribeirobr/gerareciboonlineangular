@@ -1,19 +1,13 @@
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { MatCardModule } from '@angular/material/card';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
-import { MatListModule } from '@angular/material/list';
-import { MatDividerModule } from '@angular/material/divider';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 
 import { StorageService } from '../../services/storage.service';
 import { PdfStorageService } from '../../services/pdf-storage.service';
 import { ConfirmDialogComponent } from '../../components/confirm-dialog/confirm-dialog.component';
 import { FooterComponent } from '../../components/footer/footer.component';
 import { Documento, ReciboSimples, DeclaracaoHipossuficiencia } from '../../models';
+import { LucideAngularModule } from 'lucide-angular';
 
 @Component({
   selector: 'app-home',
@@ -21,15 +15,9 @@ import { Documento, ReciboSimples, DeclaracaoHipossuficiencia } from '../../mode
   imports: [
     CommonModule,
     RouterModule,
-    MatCardModule,
-    MatButtonModule,
-    MatIconModule,
-    MatListModule,
-    MatDividerModule,
-    MatSnackBarModule,
-    MatDialogModule,
     DatePipe,
-    FooterComponent
+    FooterComponent,
+    LucideAngularModule
   ],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss'
@@ -37,11 +25,16 @@ import { Documento, ReciboSimples, DeclaracaoHipossuficiencia } from '../../mode
 export class HomeComponent implements OnInit {
   private storageService = inject(StorageService);
   private pdfStorageService = inject(PdfStorageService);
-  private snackBar = inject(MatSnackBar);
-  private dialog = inject(MatDialog);
   private cdr = inject(ChangeDetectorRef);
 
   documentos: Documento[] = [];
+
+  DownloadIcon = 'download';
+  TrashIcon = 'trash-2';
+  EyeIcon = 'eye';
+  ReceiptIcon = 'receipt';
+  DescriptionIcon = 'file-text';
+  AddIcon = 'plus';
 
   ngOnInit(): void {
     this.carregarDocumentos();
@@ -56,7 +49,7 @@ export class HomeComponent implements OnInit {
       const pdfs = await this.pdfStorageService.buscarPorDocumentoId(doc.id);
 
       if (!pdfs || pdfs.length === 0) {
-        this.snackBar.open('PDF não encontrado para este documento.', 'Fechar', { duration: 3000 });
+        // this.snackBar.open('PDF não encontrado para este documento.', 'Fechar', { duration: 3000 });
         return;
       }
 
@@ -68,29 +61,29 @@ export class HomeComponent implements OnInit {
       setTimeout(() => window.URL.revokeObjectURL(url), 60000);
     } catch (error) {
       console.error('Erro ao abrir PDF:', error);
-      this.snackBar.open('Erro ao abrir o PDF.', 'Fechar', { duration: 3000 });
+      // this.snackBar.open('Erro ao abrir o PDF.', 'Fechar', { duration: 3000 });
     }
   }
 
   excluirDocumento(doc: Documento): void {
-    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
-      data: {
-        titulo: 'Excluir Documento',
-        mensagem: 'Tem certeza que deseja excluir este documento?'
-      }
-    });
+    // const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+    //   data: {
+    //     titulo: 'Excluir Documento',
+    //     mensagem: 'Tem certeza que deseja excluir este documento?'
+    //   }
+    // });
 
-    dialogRef.afterClosed().subscribe(async result => {
-      if (result) {
+    // dialogRef.afterClosed().subscribe(async result => {
+    //   if (result) {
         this.storageService.excluir(doc.id);
-        await this.pdfStorageService.excluirPdfsDoDocumento(doc.id);
-        this.snackBar.open('Documento excluído com sucesso!', 'Fechar', { duration: 3000 });
+        this.pdfStorageService.excluirPdfsDoDocumento(doc.id);
+        // this.snackBar.open('Documento excluído com sucesso!', 'Fechar', { duration: 3000 });
         setTimeout(() => {
           this.carregarDocumentos();
           this.cdr.detectChanges();
         }, 0);
-      }
-    });
+    //   }
+    // });
   }
 
   async downloadPdfDocumento(doc: Documento): Promise<void> {
@@ -98,7 +91,7 @@ export class HomeComponent implements OnInit {
       const pdfs = await this.pdfStorageService.buscarPorDocumentoId(doc.id);
 
       if (!pdfs || pdfs.length === 0) {
-        this.snackBar.open('PDF não encontrado para este documento.', 'Fechar', { duration: 3000 });
+        // this.snackBar.open('PDF não encontrado para este documento.', 'Fechar', { duration: 3000 });
         return;
       }
 
@@ -112,10 +105,10 @@ export class HomeComponent implements OnInit {
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
 
-      this.snackBar.open('PDF baixado com sucesso!', 'Fechar', { duration: 2000 });
+      // this.snackBar.open('PDF baixado com sucesso!', 'Fechar', { duration: 2000 });
     } catch (error) {
       console.error('Erro ao baixar PDF:', error);
-      this.snackBar.open('Erro ao baixar o PDF.', 'Fechar', { duration: 3000 });
+      // this.snackBar.open('Erro ao baixar o PDF.', 'Fechar', { duration: 3000 });
     }
   }
 
@@ -149,6 +142,17 @@ export class HomeComponent implements OnInit {
         return 'description';
       default:
         return 'article';
+    }
+  }
+
+  getIconeLucide(tipo: string) {
+    switch (tipo) {
+      case 'recibo-simples':
+        return this.ReceiptIcon;
+      case 'declaracao-hipossuficiencia':
+        return this.DescriptionIcon;
+      default:
+        return this.DescriptionIcon;
     }
   }
 }
